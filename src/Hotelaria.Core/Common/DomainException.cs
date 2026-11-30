@@ -2,7 +2,7 @@
 using System.Collections.Generic;
 using System.Text;
 
-namespace Hotelaria.Domain.Common
+namespace Hotelaria.Core.Common
 {
    public class DomainException : Exception
     {

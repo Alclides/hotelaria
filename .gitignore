@@ -64,3 +64,6 @@ nunit-*.xml
 *.db
 *.db-shm
 *.db-wal
+
+# Instruções locais do projeto
+/AGENTS.md

@@ -1,5 +1,5 @@
-using Hotelaria.Application.Ports.Saida;
-using Hotelaria.Domain.Model;
+using Hotelaria.Core.Interfaces;
+using Hotelaria.Core.Model;
 using Hotelaria.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
 

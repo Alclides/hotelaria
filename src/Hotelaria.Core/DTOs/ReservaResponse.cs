@@ -1,18 +1,8 @@
-﻿using Hotelaria.Domain.Enums;
-using Hotelaria.Domain.Model;
-using System;
-using System.Collections.Generic;
-using System.Text;
+using Hotelaria.Core.Enums;
+using Hotelaria.Core.Model;
 
-namespace Hotelaria.Application.DTOs
+namespace Hotelaria.Core.DTOs
 {
-    public record CriarReservaRequest(
-        Guid HospedeId,
-        Guid QuartoId,
-        DateOnly DataEntrada,
-        DateOnly DataSaida,
-        int QuantidadeHospedes);
-
     public record ReservaResponse(
         Guid Id,
         Guid HospedeId,

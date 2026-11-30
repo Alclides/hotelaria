@@ -1,5 +1,5 @@
 ﻿
-namespace Hotelaria.Domain.Enums
+namespace Hotelaria.Core.Enums
 {
     public enum TipoQuarto
     {

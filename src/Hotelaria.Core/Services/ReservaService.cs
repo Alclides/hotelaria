@@ -1,12 +1,10 @@
-using Hotelaria.Application.Common;
-using Hotelaria.Application.DTOs;
-using Hotelaria.Application.Ports.Entrada;
-using Hotelaria.Application.Ports.Saida;
-using Hotelaria.Domain.Common;
-using Hotelaria.Domain.Enums;
-using Hotelaria.Domain.Model;
+using Hotelaria.Core.DTOs;
+using Hotelaria.Core.Interfaces;
+using Hotelaria.Core.Common;
+using Hotelaria.Core.Enums;
+using Hotelaria.Core.Model;
 
-namespace Hotelaria.Application.Services
+namespace Hotelaria.Core.Services
 {
     public class ReservaService(
         IReservaRepository reservas,

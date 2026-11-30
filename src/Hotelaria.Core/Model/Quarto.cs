@@ -1,7 +1,7 @@
-﻿using Hotelaria.Domain.Common;
-using Hotelaria.Domain.Enums;
+﻿using Hotelaria.Core.Common;
+using Hotelaria.Core.Enums;
 
-namespace Hotelaria.Domain.Model
+namespace Hotelaria.Core.Model
 {
     public class  Quarto
     {

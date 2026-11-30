@@ -1,5 +1,5 @@
-using Hotelaria.Application.DTOs;
-using Hotelaria.Application.Ports.Entrada;
+using Hotelaria.Core.DTOs;
+using Hotelaria.Core.Interfaces;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Hotelaria.Api.Controllers

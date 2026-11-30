@@ -22,7 +22,7 @@ partial class HotelariaDbContextModelSnapshot : ModelSnapshot
 #pragma warning disable 612, 618
         modelBuilder.HasAnnotation("ProductVersion", "11.0.0");
 
-        modelBuilder.Entity("Hotelaria.Domain.Model.Hospede", b =>
+        modelBuilder.Entity("Hotelaria.Core.Model.Hospede", b =>
             {
                 b.Property<Guid>("Id")
                     .HasColumnType("TEXT");
@@ -55,7 +55,7 @@ partial class HotelariaDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("Hospedes");
             });
 
-        modelBuilder.Entity("Hotelaria.Domain.Model.Quarto", b =>
+        modelBuilder.Entity("Hotelaria.Core.Model.Quarto", b =>
             {
                 b.Property<Guid>("Id")
                     .HasColumnType("TEXT");
@@ -86,7 +86,7 @@ partial class HotelariaDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("Quartos");
             });
 
-        modelBuilder.Entity("Hotelaria.Domain.Model.Reserva", b =>
+        modelBuilder.Entity("Hotelaria.Core.Model.Reserva", b =>
             {
                 b.Property<Guid>("Id")
                     .HasColumnType("TEXT");
@@ -124,15 +124,15 @@ partial class HotelariaDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("Reservas");
             });
 
-        modelBuilder.Entity("Hotelaria.Domain.Model.Reserva", b =>
+        modelBuilder.Entity("Hotelaria.Core.Model.Reserva", b =>
             {
-                b.HasOne("Hotelaria.Domain.Model.Hospede", null)
+                b.HasOne("Hotelaria.Core.Model.Hospede", null)
                     .WithMany()
                     .HasForeignKey("HospedeId")
                     .OnDelete(DeleteBehavior.Restrict)
                     .IsRequired();
 
-                b.HasOne("Hotelaria.Domain.Model.Quarto", null)
+                b.HasOne("Hotelaria.Core.Model.Quarto", null)
                     .WithMany()
                     .HasForeignKey("QuartoId")
                     .OnDelete(DeleteBehavior.Restrict)
