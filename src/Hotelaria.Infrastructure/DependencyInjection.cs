@@ -1,4 +1,4 @@
-using Hotelaria.Application.Ports.Saida;
+using Hotelaria.Core.Interfaces;
 using Hotelaria.Infrastructure.Persistence;
 using Hotelaria.Infrastructure.Repositories;
 using Microsoft.EntityFrameworkCore;

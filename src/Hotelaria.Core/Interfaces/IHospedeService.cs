@@ -1,6 +1,6 @@
-﻿using Hotelaria.Application.DTOs;
+﻿using Hotelaria.Core.DTOs;
 
-namespace Hotelaria.Application.Ports.Entrada
+namespace Hotelaria.Core.Interfaces
 {
     public interface IHospedeService
     {

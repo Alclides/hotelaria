@@ -1,10 +1,10 @@
-﻿using Hotelaria.Domain.Common;
-using Hotelaria.Domain.Enums;
+﻿using Hotelaria.Core.Common;
+using Hotelaria.Core.Enums;
 using System;
 using System.Collections.Generic;
 using System.Text;
 
-namespace Hotelaria.Domain.Model
+namespace Hotelaria.Core.Model
 {
     public class Reserva
     {

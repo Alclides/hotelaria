@@ -1,7 +1,7 @@
 using System.Text.Json.Serialization;
 using Hotelaria.Api.Middlewares;
-using Hotelaria.Application.Ports.Entrada;
-using Hotelaria.Application.Services;
+using Hotelaria.Core.Interfaces;
+using Hotelaria.Core.Services;
 using Hotelaria.Infrastructure;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -15,8 +15,8 @@ builder.Services.AddOpenApi();
 builder.Services.AddProblemDetails();
 builder.Services.AddExceptionHandler<TratadorDeErros>();
 builder.Services.AddScoped<IHospedeService, HospedeService>();
-// builder.Services.AddScoped<IQuartoService, QuartoService>();
-// builder.Services.AddScoped<IReservaService, ReservaService>();
+builder.Services.AddScoped<IQuartoService, QuartoService>();
+builder.Services.AddScoped<IReservaService, ReservaService>();
 
 var connectionString = builder.Configuration.GetConnectionString("Hotelaria")
     ?? throw new InvalidOperationException("Connection string 'Hotelaria' não encontrada no appsettings.json.");

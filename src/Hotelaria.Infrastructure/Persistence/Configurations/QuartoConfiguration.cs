@@ -1,4 +1,4 @@
-using Hotelaria.Domain.Model;
+using Hotelaria.Core.Model;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 

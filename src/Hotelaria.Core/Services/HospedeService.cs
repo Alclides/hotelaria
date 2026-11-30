@@ -1,11 +1,9 @@
-using Hotelaria.Application.Common;
-using Hotelaria.Application.DTOs;
-using Hotelaria.Application.Ports.Entrada;
-using Hotelaria.Application.Ports.Saida;
-using Hotelaria.Domain.Common;
-using Hotelaria.Domain.Model;
+using Hotelaria.Core.DTOs;
+using Hotelaria.Core.Interfaces;
+using Hotelaria.Core.Common;
+using Hotelaria.Core.Model;
 
-namespace Hotelaria.Application.Services
+namespace Hotelaria.Core.Services
 {
     public class HospedeService(
         IHospedeRepository hospedes,

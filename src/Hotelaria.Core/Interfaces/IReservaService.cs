@@ -1,9 +1,9 @@
-﻿using Hotelaria.Application.DTOs;
+﻿using Hotelaria.Core.DTOs;
 using System;
 using System.Collections.Generic;
 using System.Text;
 
-namespace Hotelaria.Application.Ports.Entrada
+namespace Hotelaria.Core.Interfaces
 {
     public interface IReservaService
     {

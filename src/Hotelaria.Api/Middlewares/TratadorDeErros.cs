@@ -1,5 +1,4 @@
-using Hotelaria.Application.Common;
-using Hotelaria.Domain.Common;
+using Hotelaria.Core.Common;
 using Microsoft.AspNetCore.Diagnostics;
 
 namespace Hotelaria.Api.Middlewares

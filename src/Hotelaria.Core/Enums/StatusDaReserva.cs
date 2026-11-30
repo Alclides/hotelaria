@@ -2,7 +2,7 @@
 using System.Collections.Generic;
 using System.Text;
 
-namespace Hotelaria.Domain.Enums
+namespace Hotelaria.Core.Enums
 {
     public enum  StatusDaReserva
     {

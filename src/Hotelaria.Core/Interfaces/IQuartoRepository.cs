@@ -1,9 +1,9 @@
-﻿using Hotelaria.Domain.Model;
+﻿using Hotelaria.Core.Model;
 using System;
 using System.Collections.Generic;
 using System.Text;
 
-namespace Hotelaria.Application.Ports.Saida
+namespace Hotelaria.Core.Interfaces
 {
     public interface IQuartoRepository
     {

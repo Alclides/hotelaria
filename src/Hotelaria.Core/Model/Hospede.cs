@@ -1,10 +1,10 @@
-﻿using Hotelaria.Domain.Common;
+﻿using Hotelaria.Core.Common;
 using System;
 using System.Collections.Generic;
 using System.Net.Mail;
 using System.Text;
 
-namespace Hotelaria.Domain.Model
+namespace Hotelaria.Core.Model
 {
     public class Hospede
     {
