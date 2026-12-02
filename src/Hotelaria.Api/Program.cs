@@ -6,6 +6,14 @@ using Hotelaria.Infrastructure;
 
 var builder = WebApplication.CreateBuilder(args);
 
+builder.Logging.ClearProviders();
+builder.Logging.AddSimpleConsole(options =>
+{
+    options.SingleLine = true;
+    options.TimestampFormat = "yyyy-MM-dd HH:mm:ss'Z' ";
+    options.UseUtcTimestamp = true;
+});
+
 builder.Services
     .AddControllers()
     .AddJsonOptions(options =>
@@ -25,7 +33,9 @@ builder.Services.AddInfrastructure(connectionString);
 
 var app = builder.Build();
 
+app.UseMiddleware<RegistroDeRequisicoes>();
 app.UseExceptionHandler();
+app.UseRouting();
 
 if (app.Environment.IsDevelopment())
 {
