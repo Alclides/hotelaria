@@ -67,4 +67,3 @@ nunit-*.xml
 
 # Instruções locais do projeto
 /AGENTS.md
-/src/Hotelaria.Api/Controllers/ReservasController.cs
