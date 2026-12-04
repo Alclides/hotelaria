@@ -4,4 +4,7 @@
     <Project Path="src/Hotelaria.Core/Hotelaria.Core.csproj" />
     <Project Path="src/Hotelaria.Infrastructure/Hotelaria.Infrastructure.csproj" />
   </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Hotelaria.Tests/Hotelaria.Tests.csproj" />
+  </Folder>
 </Solution>
