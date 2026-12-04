@@ -33,7 +33,6 @@ builder.Services.AddInfrastructure(connectionString);
 
 var app = builder.Build();
 
-app.UseMiddleware<RegistroDeRequisicoes>();
 app.UseExceptionHandler();
 app.UseRouting();
 

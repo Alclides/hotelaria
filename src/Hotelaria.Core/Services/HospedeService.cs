@@ -2,12 +2,14 @@ using Hotelaria.Core.DTOs;
 using Hotelaria.Core.Interfaces;
 using Hotelaria.Core.Common;
 using Hotelaria.Core.Model;
+using Microsoft.Extensions.Logging;
 
 namespace Hotelaria.Core.Services
 {
     public class HospedeService(
         IHospedeRepository hospedes,
-        IReservaRepository reservas) : IHospedeService
+        IReservaRepository reservas,
+        ILogger<HospedeService> logger) : IHospedeService
     {
         public async Task<HospedeResponse> CriarAsync(CriarHospedeRequest request, CancellationToken ct = default)
         {
@@ -16,10 +18,14 @@ namespace Hotelaria.Core.Services
 
             // 2. Regra que depende do banco: CPF não pode repetir
             if (await hospedes.ExisteCpfAsync(hospede.Cpf, ct))
+            {
+                logger.LogWarning("Cadastro de hóspede recusado por CPF duplicado.");
                 throw new DomainException("Já existe um hóspede cadastrado com este CPF.");
+            }
 
             // 3. Salva pela porta de saída
             await hospedes.AdicionarAsync(hospede, ct);
+            logger.LogInformation("Hóspede {HospedeId} cadastrado.", hospede.Id);
             return HospedeResponse.De(hospede);
         }
 
@@ -55,9 +61,13 @@ namespace Hotelaria.Core.Services
 
             var reservasDoHospede = await reservas.ListarPorHospedeAsync(id, ct);
             if (reservasDoHospede.Count > 0)
+            {
+                logger.LogWarning("Exclusão do hóspede {HospedeId} bloqueada por reservas vinculadas.", id);
                 throw new DomainException("Não é possível excluir um hóspede que possui reservas.");
+            }
 
             await hospedes.RemoverAsync(hospede, ct);
+            logger.LogInformation("Hóspede {HospedeId} removido.", id);
         }
 
         private async Task<Hospede> ObterOuFalharAsync(Guid id, CancellationToken ct) =>
