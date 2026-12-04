@@ -7,12 +7,12 @@ namespace Hotelaria.Core.Interfaces
 {
     public interface IQuartoService
     {
-        Task<QuartoResponse> CriarAsync(CriarQuartoRequest request, CancellationToken ct = default);
-        Task<QuartoResponse> ObterPorIdAsync(Guid id, CancellationToken ct = default);
-        Task<IReadOnlyList<QuartoResponse>> ListarAsync(CancellationToken ct = default);
-        Task<QuartoResponse> AtualizarAsync(Guid id, AtualizarQuartoRequest request, CancellationToken ct = default);
-        Task<QuartoResponse> AtivarAsync(Guid id, CancellationToken ct = default);
-        Task<QuartoResponse> DesativarAsync(Guid id, CancellationToken ct = default);
-        Task RemoverAsync(Guid id, CancellationToken ct = default);
+        Task<QuartoResponse> CriarAsync(CriarQuartoRequest request);
+        Task<QuartoResponse> ObterPorIdAsync(Guid id);
+        Task<IReadOnlyList<QuartoResponse>> ListarAsync();
+        Task<QuartoResponse> AtualizarAsync(Guid id, AtualizarQuartoRequest request);
+        Task<QuartoResponse> AtivarAsync(Guid id);
+        Task<QuartoResponse> DesativarAsync(Guid id);
+        Task RemoverAsync(Guid id);
     }
 }

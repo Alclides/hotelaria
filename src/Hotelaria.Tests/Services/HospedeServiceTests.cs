@@ -171,27 +171,27 @@ public class HospedeServiceTests
         public Hospede? Atualizado { get; private set; }
         public Hospede? Removido { get; private set; }
 
-        public Task<Hospede?> ObterPorIdAsync(Guid id, CancellationToken ct) =>
+        public Task<Hospede?> ObterPorIdAsync(Guid id) =>
             Task.FromResult(Existente?.Id == id ? Existente : null);
 
-        public Task<IReadOnlyList<Hospede>> ListarAsync(CancellationToken ct) =>
+        public Task<IReadOnlyList<Hospede>> ListarAsync() =>
             Task.FromResult<IReadOnlyList<Hospede>>(Existente is { } hospede ? [hospede] : []);
 
-        public Task<bool> ExisteCpfAsync(string cpf, CancellationToken ct) => Task.FromResult(Existente?.Cpf == cpf);
+        public Task<bool> ExisteCpfAsync(string cpf) => Task.FromResult(Existente?.Cpf == cpf);
 
-        public Task AdicionarAsync(Hospede hospede, CancellationToken ct)
+        public Task AdicionarAsync(Hospede hospede)
         {
             Adicionado = hospede;
             return Task.CompletedTask;
         }
 
-        public Task AtualizarAsync(Hospede hospede, CancellationToken ct)
+        public Task AtualizarAsync(Hospede hospede)
         {
             Atualizado = hospede;
             return Task.CompletedTask;
         }
 
-        public Task RemoverAsync(Hospede hospede, CancellationToken ct)
+        public Task RemoverAsync(Hospede hospede)
         {
             Removido = hospede;
             return Task.CompletedTask;

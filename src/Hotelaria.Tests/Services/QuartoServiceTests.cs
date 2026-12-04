@@ -197,27 +197,27 @@ public class QuartoServiceTests
         public Quarto? Atualizado { get; private set; }
         public Quarto? Removido { get; private set; }
 
-        public Task<Quarto?> ObterPorIdAsync(Guid id, CancellationToken ct) =>
+        public Task<Quarto?> ObterPorIdAsync(Guid id) =>
             Task.FromResult(Existente?.Id == id ? Existente : null);
 
-        public Task<IReadOnlyList<Quarto>> ListarAsync(CancellationToken ct) =>
+        public Task<IReadOnlyList<Quarto>> ListarAsync() =>
             Task.FromResult<IReadOnlyList<Quarto>>(Existente is { } quarto ? [quarto] : []);
 
-        public Task<bool> ExisteNumeroAsync(int numero, CancellationToken ct) => Task.FromResult(Existente?.Numero == numero);
+        public Task<bool> ExisteNumeroAsync(int numero) => Task.FromResult(Existente?.Numero == numero);
 
-        public Task AdicionarAsync(Quarto quarto, CancellationToken ct)
+        public Task AdicionarAsync(Quarto quarto)
         {
             Adicionado = quarto;
             return Task.CompletedTask;
         }
 
-        public Task AtualizarAsync(Quarto quarto, CancellationToken ct)
+        public Task AtualizarAsync(Quarto quarto)
         {
             Atualizado = quarto;
             return Task.CompletedTask;
         }
 
-        public Task RemoverAsync(Quarto quarto, CancellationToken ct)
+        public Task RemoverAsync(Quarto quarto)
         {
             Removido = quarto;
             return Task.CompletedTask;

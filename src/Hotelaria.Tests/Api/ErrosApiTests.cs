@@ -16,7 +16,19 @@ public class ErrosApiTests : ApiTestBase
 
         using var resposta = await Cliente.PostAsync("/api/hospedes", corpo);
 
-        await VerificarProblemaAsync(resposta, HttpStatusCode.BadRequest);
+        var mensagem = await VerificarErroAsync(resposta, HttpStatusCode.BadRequest);
+        Assert.Equal("Envie um corpo de requisição válido em JSON.", mensagem);
+    }
+
+    [Fact]
+    public async Task Post_RecusaCorpoEmFormatoNaoSuportado()
+    {
+        using var corpo = new StringContent("texto", Encoding.UTF8, "text/plain");
+
+        using var resposta = await Cliente.PostAsync("/api/hospedes", corpo);
+
+        var mensagem = await VerificarErroAsync(resposta, HttpStatusCode.UnsupportedMediaType);
+        Assert.Equal("Envie o corpo da requisição no formato application/json.", mensagem);
     }
 
     [Fact]
@@ -42,7 +54,7 @@ public class ErrosApiTests : ApiTestBase
 
         using var resposta = await EnviarAsync(HttpMethod.Post, "/api/reservas", pedido);
 
-        await VerificarErroDeCampoAsync(resposta, "$.dataEntrada");
+        await VerificarErroDeCampoAsync(resposta, "dataEntrada");
     }
 
     [Fact]
@@ -51,7 +63,7 @@ public class ErrosApiTests : ApiTestBase
         using var resposta = await EnviarAsync(HttpMethod.Post, "/api/quartos",
             new { numero = 101, tipo = "Inexistente", capacidade = 1, valorDiaria = 150m });
 
-        await VerificarErroDeCampoAsync(resposta, "$.tipo");
+        await VerificarErroDeCampoAsync(resposta, "tipo");
     }
 
     [Fact]
@@ -63,26 +75,25 @@ public class ErrosApiTests : ApiTestBase
     }
 
     [Fact]
-    public async Task Get_RetornaProblema404ParaIdValidoInexistente()
+    public async Task Get_RetornaErro404ParaIdValidoInexistente()
     {
-        using var resposta = await Cliente.GetAsync($"/api/quartos/{Guid.NewGuid()}");
+        var id = Guid.NewGuid();
+        using var resposta = await Cliente.GetAsync($"/api/quartos/{id}");
 
-        var problema = await VerificarProblemaAsync(resposta, HttpStatusCode.NotFound);
-
-        Assert.Equal("Recurso não encontrado", problema.GetProperty("title").GetString());
+        var mensagem = await VerificarErroAsync(resposta, HttpStatusCode.NotFound);
+        Assert.Equal($"Não encontramos nenhum registro de quarto com o ID '{id}'.", mensagem);
     }
 
     [Fact]
-    public async Task Post_RetornaProblema400QuandoReservaSobrepoePeriodoOcupado()
+    public async Task Post_RetornaErro400QuandoReservaSobrepoePeriodoOcupado()
     {
         var reserva = await CadastrarReservaAsync();
         var pedido = new CriarReservaRequest(reserva.HospedeId, reserva.QuartoId, reserva.DataEntrada, reserva.DataSaida, 1);
 
         using var resposta = await EnviarAsync(HttpMethod.Post, "/api/reservas", pedido);
 
-        var problema = await VerificarProblemaAsync(resposta, HttpStatusCode.BadRequest);
-        Assert.Equal("Regra de negócio violada", problema.GetProperty("title").GetString());
-        Assert.Equal("O quarto já está reservado neste período.", problema.GetProperty("detail").GetString());
+        var mensagem = await VerificarErroAsync(resposta, HttpStatusCode.BadRequest);
+        Assert.Equal("O quarto já está reservado neste período.", mensagem);
 
         using var consulta = await Cliente.GetAsync("/api/reservas");
         Assert.Equal(reserva, Assert.Single(await LerAsync<ReservaResponse[]>(consulta, HttpStatusCode.OK)));
@@ -96,21 +107,22 @@ public class ErrosApiTests : ApiTestBase
 
         using var resposta = await Cliente.GetAsync("/api/reservas");
 
-        var problema = await VerificarProblemaAsync(resposta, HttpStatusCode.InternalServerError);
-        Assert.False(problema.TryGetProperty("detail", out _));
+        var mensagem = await VerificarErroAsync(resposta, HttpStatusCode.InternalServerError);
+        Assert.Equal("Não foi possível consultar a lista de reservas.", mensagem);
     }
 
-    private static async Task<JsonElement> VerificarProblemaAsync(HttpResponseMessage resposta, HttpStatusCode status)
+    private static async Task<string?> VerificarErroAsync(HttpResponseMessage resposta, HttpStatusCode status)
     {
-        Assert.Equal("application/problem+json", resposta.Content.Headers.ContentType?.MediaType);
-        var problema = await LerAsync<JsonElement>(resposta, status);
-        Assert.Equal((int)status, problema.GetProperty("status").GetInt32());
-        return problema;
+        Assert.Equal("application/json", resposta.Content.Headers.ContentType?.MediaType);
+        var erro = await LerAsync<JsonElement>(resposta, status);
+        Assert.Equal(2, erro.EnumerateObject().Count());
+        Assert.Equal((int)status, erro.GetProperty("codigo").GetInt32());
+        return erro.GetProperty("mensagem").GetString();
     }
 
     private static async Task VerificarErroDeCampoAsync(HttpResponseMessage resposta, string campo)
     {
-        var problema = await VerificarProblemaAsync(resposta, HttpStatusCode.BadRequest);
-        Assert.True(problema.GetProperty("errors").TryGetProperty(campo, out _));
+        var mensagem = await VerificarErroAsync(resposta, HttpStatusCode.BadRequest);
+        Assert.Equal($"Confira os campos obrigatórios ou inválidos: {campo}.", mensagem);
     }
 }

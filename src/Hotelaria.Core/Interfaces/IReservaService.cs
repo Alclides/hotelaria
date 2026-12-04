@@ -7,12 +7,12 @@ namespace Hotelaria.Core.Interfaces
 {
     public interface IReservaService
     {
-        Task<ReservaResponse> CriarAsync(CriarReservaRequest request, CancellationToken ct = default);
-        Task<ReservaResponse> ObterPorIdAsync(Guid id, CancellationToken ct = default);
-        Task<IReadOnlyList<ReservaResponse>> ListarAsync(CancellationToken ct = default);
-        Task<ReservaResponse> FazerCheckInAsync(Guid id, CancellationToken ct = default);
-        Task<ReservaResponse> FazerCheckOutAsync(Guid id, CancellationToken ct = default);
-        Task<ReservaResponse> CancelarAsync(Guid id, CancellationToken ct = default);
-        Task RemoverAsync(Guid id, CancellationToken ct = default);
+        Task<ReservaResponse> CriarAsync(CriarReservaRequest request);
+        Task<ReservaResponse> ObterPorIdAsync(Guid id);
+        Task<IReadOnlyList<ReservaResponse>> ListarAsync();
+        Task<ReservaResponse> FazerCheckInAsync(Guid id);
+        Task<ReservaResponse> FazerCheckOutAsync(Guid id);
+        Task<ReservaResponse> CancelarAsync(Guid id);
+        Task RemoverAsync(Guid id);
     }
 }

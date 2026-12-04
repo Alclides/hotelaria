@@ -11,67 +11,143 @@ namespace Hotelaria.Core.Services
         IReservaRepository reservas,
         ILogger<HospedeService> logger) : IHospedeService
     {
-        public async Task<HospedeResponse> CriarAsync(CriarHospedeRequest request, CancellationToken ct = default)
+        public async Task<HospedeResponse> CriarAsync(CriarHospedeRequest request)
         {
-            // 1. O domínio valida os dados (nome, e-mail, CPF...)
-            var hospede = new Hospede(request.Nome, request.Cpf, request.Email, request.Telefone);
-
-            // 2. Regra que depende do banco: CPF não pode repetir
-            if (await hospedes.ExisteCpfAsync(hospede.Cpf, ct))
+            try
             {
-                logger.LogWarning("Cadastro de hóspede recusado por CPF duplicado.");
-                throw new DomainException("Já existe um hóspede cadastrado com este CPF.");
+                var hospede = new Hospede(request.Nome, request.Cpf, request.Email, request.Telefone);
+
+                if (await hospedes.ExisteCpfAsync(hospede.Cpf))
+                {
+                    logger.LogWarning("Cadastro de hóspede recusado por CPF duplicado.");
+                    throw new DomainException("Já existe um hóspede cadastrado com este CPF.");
+                }
+
+                await hospedes.AdicionarAsync(hospede);
+                logger.LogInformation("Hóspede {HospedeId} cadastrado.", hospede.Id);
+                return HospedeResponse.De(hospede);
             }
-
-            // 3. Salva pela porta de saída
-            await hospedes.AdicionarAsync(hospede, ct);
-            logger.LogInformation("Hóspede {HospedeId} cadastrado.", hospede.Id);
-            return HospedeResponse.De(hospede);
-        }
-
-        public async Task<HospedeResponse> ObterPorIdAsync(Guid id, CancellationToken ct = default)
-        {
-            var hospede = await ObterOuFalharAsync(id, ct);
-            return HospedeResponse.De(hospede);
-        }
-
-        public async Task<IReadOnlyList<HospedeResponse>> ListarAsync(CancellationToken ct = default)
-        {
-            var lista = await hospedes.ListarAsync(ct);
-            return lista.Select(HospedeResponse.De).ToList();
-        }
-
-        public async Task<HospedeResponse> AtualizarAsync(Guid id, AtualizarHospedeRequest request, CancellationToken ct = default)
-        {
-            var hospede = await ObterOuFalharAsync(id, ct);
-
-            // Campo que não veio (null) mantém o valor atual
-            hospede.Atualizar(
-                request.Nome ?? hospede.Nome,
-                request.Email ?? hospede.Email,
-                request.Telefone ?? hospede.Telefone);
-
-            await hospedes.AtualizarAsync(hospede, ct);
-            return HospedeResponse.De(hospede);
-        }
-
-        public async Task RemoverAsync(Guid id, CancellationToken ct = default)
-        {
-            var hospede = await ObterOuFalharAsync(id, ct);
-
-            var reservasDoHospede = await reservas.ListarPorHospedeAsync(id, ct);
-            if (reservasDoHospede.Count > 0)
+            catch (DomainException)
             {
-                logger.LogWarning("Exclusão do hóspede {HospedeId} bloqueada por reservas vinculadas.", id);
-                throw new DomainException("Não é possível excluir um hóspede que possui reservas.");
+                throw;
             }
-
-            await hospedes.RemoverAsync(hospede, ct);
-            logger.LogInformation("Hóspede {HospedeId} removido.", id);
+            catch (NaoEncontradoException)
+            {
+                throw;
+            }
+            catch (Exception erro)
+            {
+                logger.LogDebug(erro, "Falha no serviço ao criar o cadastro do hóspede.");
+                throw;
+            }
         }
 
-        private async Task<Hospede> ObterOuFalharAsync(Guid id, CancellationToken ct) =>
-            await hospedes.ObterPorIdAsync(id, ct)
+        public async Task<HospedeResponse> ObterPorIdAsync(Guid id)
+        {
+            try
+            {
+                var hospede = await ObterOuFalharAsync(id);
+                return HospedeResponse.De(hospede);
+            }
+            catch (DomainException)
+            {
+                throw;
+            }
+            catch (NaoEncontradoException)
+            {
+                throw;
+            }
+            catch (Exception erro)
+            {
+                logger.LogDebug(erro, "Falha no serviço ao consultar o hóspede {HospedeId}.", id);
+                throw;
+            }
+        }
+
+        public async Task<IReadOnlyList<HospedeResponse>> ListarAsync()
+        {
+            try
+            {
+                var lista = await hospedes.ListarAsync();
+                return lista.Select(HospedeResponse.De).ToList();
+            }
+            catch (DomainException)
+            {
+                throw;
+            }
+            catch (NaoEncontradoException)
+            {
+                throw;
+            }
+            catch (Exception erro)
+            {
+                logger.LogDebug(erro, "Falha no serviço ao listar os hóspedes.");
+                throw;
+            }
+        }
+
+        public async Task<HospedeResponse> AtualizarAsync(Guid id, AtualizarHospedeRequest request)
+        {
+            try
+            {
+                var hospede = await ObterOuFalharAsync(id);
+
+                hospede.Atualizar(
+                    request.Nome ?? hospede.Nome,
+                    request.Email ?? hospede.Email,
+                    request.Telefone ?? hospede.Telefone);
+
+                await hospedes.AtualizarAsync(hospede);
+                return HospedeResponse.De(hospede);
+            }
+            catch (DomainException)
+            {
+                throw;
+            }
+            catch (NaoEncontradoException)
+            {
+                throw;
+            }
+            catch (Exception erro)
+            {
+                logger.LogDebug(erro, "Falha no serviço ao atualizar o hóspede {HospedeId}.", id);
+                throw;
+            }
+        }
+
+        public async Task RemoverAsync(Guid id)
+        {
+            try
+            {
+                var hospede = await ObterOuFalharAsync(id);
+
+                var reservasDoHospede = await reservas.ListarPorHospedeAsync(id);
+                if (reservasDoHospede.Count > 0)
+                {
+                    logger.LogWarning("Exclusão do hóspede {HospedeId} bloqueada por reservas vinculadas.", id);
+                    throw new DomainException("Não é possível excluir um hóspede que possui reservas.");
+                }
+
+                await hospedes.RemoverAsync(hospede);
+                logger.LogInformation("Hóspede {HospedeId} removido.", id);
+            }
+            catch (DomainException)
+            {
+                throw;
+            }
+            catch (NaoEncontradoException)
+            {
+                throw;
+            }
+            catch (Exception erro)
+            {
+                logger.LogDebug(erro, "Falha no serviço ao excluir o hóspede {HospedeId}.", id);
+                throw;
+            }
+        }
+
+        private async Task<Hospede> ObterOuFalharAsync(Guid id) =>
+            await hospedes.ObterPorIdAsync(id)
             ?? throw new NaoEncontradoException("Hóspede", id);
     }
 }
