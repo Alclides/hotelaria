@@ -7,31 +7,31 @@ namespace Hotelaria.Infrastructure.Repositories
 {
     public class QuartoRepository(HotelariaDbContext db) : IQuartoRepository
     {
-        public Task<Quarto?> ObterPorIdAsync(Guid id, CancellationToken ct = default) =>
-            db.Quartos.FirstOrDefaultAsync(q => q.Id == id, ct);
+        public Task<Quarto?> ObterPorIdAsync(Guid id) =>
+            db.Quartos.FirstOrDefaultAsync(q => q.Id == id);
 
-        public async Task<IReadOnlyList<Quarto>> ListarAsync(CancellationToken ct = default) =>
-            await db.Quartos.AsNoTracking().OrderBy(q => q.Numero).ToListAsync(ct);
+        public async Task<IReadOnlyList<Quarto>> ListarAsync() =>
+            await db.Quartos.AsNoTracking().OrderBy(q => q.Numero).ToListAsync();
 
-        public Task<bool> ExisteNumeroAsync(int numero, CancellationToken ct = default) =>
-            db.Quartos.AnyAsync(q => q.Numero == numero, ct);
+        public Task<bool> ExisteNumeroAsync(int numero) =>
+            db.Quartos.AnyAsync(q => q.Numero == numero);
 
-        public async Task AdicionarAsync(Quarto quarto, CancellationToken ct = default)
+        public async Task AdicionarAsync(Quarto quarto)
         {
             db.Quartos.Add(quarto);
-            await db.SaveChangesAsync(ct);
+            await db.SaveChangesAsync();
         }
 
-        public async Task AtualizarAsync(Quarto quarto, CancellationToken ct = default)
+        public async Task AtualizarAsync(Quarto quarto)
         {
             db.Quartos.Update(quarto);
-            await db.SaveChangesAsync(ct);
+            await db.SaveChangesAsync();
         }
 
-        public async Task RemoverAsync(Quarto quarto, CancellationToken ct = default)
+        public async Task RemoverAsync(Quarto quarto)
         {
             db.Quartos.Remove(quarto);
-            await db.SaveChangesAsync(ct);
+            await db.SaveChangesAsync();
         }
     }
 }

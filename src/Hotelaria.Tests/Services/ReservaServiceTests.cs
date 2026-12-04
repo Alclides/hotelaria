@@ -333,56 +333,56 @@ public class ReservaServiceTests
         public Reserva? Atualizada { get; private set; }
         public Reserva? Removida { get; private set; }
 
-        public Task<Reserva?> ObterPorIdAsync(Guid id, CancellationToken ct) =>
+        public Task<Reserva?> ObterPorIdAsync(Guid id) =>
             Task.FromResult(Existente?.Id == id ? Existente : null);
 
-        public Task<IReadOnlyList<Reserva>> ListarPorQuartoAsync(Guid quartoId, CancellationToken ct) =>
+        public Task<IReadOnlyList<Reserva>> ListarPorQuartoAsync(Guid quartoId) =>
             Task.FromResult<IReadOnlyList<Reserva>>(Existente is { } reserva && reserva.QuartoId == quartoId ? [reserva] : []);
 
-        public Task AdicionarAsync(Reserva reserva, CancellationToken ct)
+        public Task AdicionarAsync(Reserva reserva)
         {
             Adicionada = reserva;
             return Task.CompletedTask;
         }
 
-        public Task AtualizarAsync(Reserva reserva, CancellationToken ct)
+        public Task AtualizarAsync(Reserva reserva)
         {
             Atualizada = reserva;
             return Task.CompletedTask;
         }
 
-        public Task RemoverAsync(Reserva reserva, CancellationToken ct)
+        public Task RemoverAsync(Reserva reserva)
         {
             Removida = reserva;
             return Task.CompletedTask;
         }
 
-        public Task<IReadOnlyList<Reserva>> ListarAsync(CancellationToken ct) =>
+        public Task<IReadOnlyList<Reserva>> ListarAsync() =>
             Task.FromResult<IReadOnlyList<Reserva>>(Existente is { } reserva ? [reserva] : []);
-        public Task<IReadOnlyList<Reserva>> ListarPorHospedeAsync(Guid hospedeId, CancellationToken ct) => throw new NotSupportedException();
+        public Task<IReadOnlyList<Reserva>> ListarPorHospedeAsync(Guid hospedeId) => throw new NotSupportedException();
     }
 
     private sealed class HospedeRepositoryStub(Hospede hospede) : IHospedeRepository
     {
-        public Task<Hospede?> ObterPorIdAsync(Guid id, CancellationToken ct) =>
+        public Task<Hospede?> ObterPorIdAsync(Guid id) =>
             Task.FromResult<Hospede?>(hospede.Id == id ? hospede : null);
 
-        public Task<IReadOnlyList<Hospede>> ListarAsync(CancellationToken ct) => throw new NotSupportedException();
-        public Task<bool> ExisteCpfAsync(string cpf, CancellationToken ct) => throw new NotSupportedException();
-        public Task AdicionarAsync(Hospede hospede, CancellationToken ct) => throw new NotSupportedException();
-        public Task AtualizarAsync(Hospede hospede, CancellationToken ct) => throw new NotSupportedException();
-        public Task RemoverAsync(Hospede hospede, CancellationToken ct) => throw new NotSupportedException();
+        public Task<IReadOnlyList<Hospede>> ListarAsync() => throw new NotSupportedException();
+        public Task<bool> ExisteCpfAsync(string cpf) => throw new NotSupportedException();
+        public Task AdicionarAsync(Hospede hospede) => throw new NotSupportedException();
+        public Task AtualizarAsync(Hospede hospede) => throw new NotSupportedException();
+        public Task RemoverAsync(Hospede hospede) => throw new NotSupportedException();
     }
 
     private sealed class QuartoRepositoryStub(Quarto quarto) : IQuartoRepository
     {
-        public Task<Quarto?> ObterPorIdAsync(Guid id, CancellationToken ct) =>
+        public Task<Quarto?> ObterPorIdAsync(Guid id) =>
             Task.FromResult<Quarto?>(quarto.Id == id ? quarto : null);
 
-        public Task<IReadOnlyList<Quarto>> ListarAsync(CancellationToken ct) => throw new NotSupportedException();
-        public Task<bool> ExisteNumeroAsync(int numero, CancellationToken ct) => throw new NotSupportedException();
-        public Task AdicionarAsync(Quarto quarto, CancellationToken ct) => throw new NotSupportedException();
-        public Task AtualizarAsync(Quarto quarto, CancellationToken ct) => throw new NotSupportedException();
-        public Task RemoverAsync(Quarto quarto, CancellationToken ct) => throw new NotSupportedException();
+        public Task<IReadOnlyList<Quarto>> ListarAsync() => throw new NotSupportedException();
+        public Task<bool> ExisteNumeroAsync(int numero) => throw new NotSupportedException();
+        public Task AdicionarAsync(Quarto quarto) => throw new NotSupportedException();
+        public Task AtualizarAsync(Quarto quarto) => throw new NotSupportedException();
+        public Task RemoverAsync(Quarto quarto) => throw new NotSupportedException();
     }
 }
