@@ -148,6 +148,6 @@ namespace Hotelaria.Core.Services
 
         private async Task<Hospede> ObterOuFalharAsync(Guid id) =>
             await hospedes.ObterPorIdAsync(id)
-            ?? throw new NaoEncontradoException("Hóspede", id);
+            ?? throw new NaoEncontradoException($"Não encontramos nenhum registro de hóspede com o ID '{id}'.");
     }
 }
