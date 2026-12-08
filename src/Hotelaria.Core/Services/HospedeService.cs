@@ -27,12 +27,16 @@ namespace Hotelaria.Core.Services
                 logger.LogInformation("Hóspede {HospedeId} cadastrado.", hospede.Id);
                 return HospedeResponse.De(hospede);
             }
-            catch (DomainException)
+            catch (DomainException erro)
             {
+                logger.LogInformation("Regra de negócio impediu a operação ao cadastrar o hóspede. Motivo: {Motivo}",
+                    erro.Message);
                 throw;
             }
-            catch (NaoEncontradoException)
+            catch (NaoEncontradoException erro)
             {
+                logger.LogInformation("Registro não encontrado ao cadastrar o hóspede. Motivo: {Motivo}",
+                    erro.Message);
                 throw;
             }
             catch (Exception erro)
@@ -49,12 +53,16 @@ namespace Hotelaria.Core.Services
                 var hospede = await ObterOuFalharAsync(id);
                 return HospedeResponse.De(hospede);
             }
-            catch (DomainException)
+            catch (DomainException erro)
             {
+                logger.LogInformation("Regra de negócio impediu a operação ao consultar o hóspede {HospedeId}. Motivo: {Motivo}",
+                    id, erro.Message);
                 throw;
             }
-            catch (NaoEncontradoException)
+            catch (NaoEncontradoException erro)
             {
+                logger.LogInformation("Registro não encontrado ao consultar o hóspede {HospedeId}. Motivo: {Motivo}",
+                    id, erro.Message);
                 throw;
             }
             catch (Exception erro)
@@ -71,12 +79,16 @@ namespace Hotelaria.Core.Services
                 var lista = await hospedes.ListarAsync();
                 return lista.Select(HospedeResponse.De).ToList();
             }
-            catch (DomainException)
+            catch (DomainException erro)
             {
+                logger.LogInformation("Regra de negócio impediu a operação ao listar os hóspedes. Motivo: {Motivo}",
+                    erro.Message);
                 throw;
             }
-            catch (NaoEncontradoException)
+            catch (NaoEncontradoException erro)
             {
+                logger.LogInformation("Registro não encontrado ao listar os hóspedes. Motivo: {Motivo}",
+                    erro.Message);
                 throw;
             }
             catch (Exception erro)
@@ -100,12 +112,16 @@ namespace Hotelaria.Core.Services
                 await hospedes.AtualizarAsync(hospede);
                 return HospedeResponse.De(hospede);
             }
-            catch (DomainException)
+            catch (DomainException erro)
             {
+                logger.LogInformation("Regra de negócio impediu a operação ao atualizar o hóspede {HospedeId}. Motivo: {Motivo}",
+                    id, erro.Message);
                 throw;
             }
-            catch (NaoEncontradoException)
+            catch (NaoEncontradoException erro)
             {
+                logger.LogInformation("Registro não encontrado ao atualizar o hóspede {HospedeId}. Motivo: {Motivo}",
+                    id, erro.Message);
                 throw;
             }
             catch (Exception erro)
@@ -131,12 +147,16 @@ namespace Hotelaria.Core.Services
                 await hospedes.RemoverAsync(hospede);
                 logger.LogInformation("Hóspede {HospedeId} removido.", id);
             }
-            catch (DomainException)
+            catch (DomainException erro)
             {
+                logger.LogInformation("Regra de negócio impediu a operação ao excluir o hóspede {HospedeId}. Motivo: {Motivo}",
+                    id, erro.Message);
                 throw;
             }
-            catch (NaoEncontradoException)
+            catch (NaoEncontradoException erro)
             {
+                logger.LogInformation("Registro não encontrado ao excluir o hóspede {HospedeId}. Motivo: {Motivo}",
+                    id, erro.Message);
                 throw;
             }
             catch (Exception erro)
