@@ -27,12 +27,16 @@ namespace Hotelaria.Core.Services
                 logger.LogInformation("Quarto {QuartoId} cadastrado.", quarto.Id);
                 return QuartoResponse.De(quarto);
             }
-            catch (DomainException)
+            catch (DomainException erro)
             {
+                logger.LogInformation("Regra de negócio impediu a operação ao cadastrar o quarto de número {NumeroQuarto}. Motivo: {Motivo}",
+                    request?.Numero, erro.Message);
                 throw;
             }
-            catch (NaoEncontradoException)
+            catch (NaoEncontradoException erro)
             {
+                logger.LogInformation("Registro não encontrado ao cadastrar o quarto de número {NumeroQuarto}. Motivo: {Motivo}",
+                    request?.Numero, erro.Message);
                 throw;
             }
             catch (Exception erro)
@@ -49,11 +53,19 @@ namespace Hotelaria.Core.Services
                 var quarto = await ObterOuFalharAsync(id);
                 return QuartoResponse.De(quarto);
             }
-            catch (DomainException)
+            catch (DomainException erro)
             {
+                logger.LogInformation("Regra de negócio impediu a operação ao consultar o quarto {QuartoId}. Motivo: {Motivo}",
+                    id, erro.Message);
                 throw;
             }
-            catch (Exception erro) when (erro is not NaoEncontradoException)
+            catch (NaoEncontradoException erro)
+            {
+                logger.LogInformation("Registro não encontrado ao consultar o quarto {QuartoId}. Motivo: {Motivo}",
+                    id, erro.Message);
+                throw;
+            }
+            catch (Exception erro)
             {
                 logger.LogDebug(erro, "Falha no serviço ao consultar o quarto {QuartoId}.", id);
                 throw;
@@ -67,12 +79,16 @@ namespace Hotelaria.Core.Services
                 var lista = await quartos.ListarAsync();
                 return lista.Select(QuartoResponse.De).ToList();
             }
-            catch (DomainException)
+            catch (DomainException erro)
             {
+                logger.LogInformation("Regra de negócio impediu a operação ao listar os quartos. Motivo: {Motivo}",
+                    erro.Message);
                 throw;
             }
-            catch (NaoEncontradoException)
+            catch (NaoEncontradoException erro)
             {
+                logger.LogInformation("Registro não encontrado ao listar os quartos. Motivo: {Motivo}",
+                    erro.Message);
                 throw;
             }
             catch (Exception erro)
@@ -92,12 +108,16 @@ namespace Hotelaria.Core.Services
                 await quartos.AtualizarAsync(quarto);
                 return QuartoResponse.De(quarto);
             }
-            catch (DomainException)
+            catch (DomainException erro)
             {
+                logger.LogInformation("Regra de negócio impediu a operação ao atualizar o quarto {QuartoId}. Motivo: {Motivo}",
+                    id, erro.Message);
                 throw;
             }
-            catch (NaoEncontradoException)
+            catch (NaoEncontradoException erro)
             {
+                logger.LogInformation("Registro não encontrado ao atualizar o quarto {QuartoId}. Motivo: {Motivo}",
+                    id, erro.Message);
                 throw;
             }
             catch (Exception erro)
@@ -121,12 +141,16 @@ namespace Hotelaria.Core.Services
 
                 return QuartoResponse.De(quarto);
             }
-            catch (DomainException)
+            catch (DomainException erro)
             {
+                logger.LogInformation("Regra de negócio impediu a operação ao ativar o quarto {QuartoId}. Motivo: {Motivo}",
+                    id, erro.Message);
                 throw;
             }
-            catch (NaoEncontradoException)
+            catch (NaoEncontradoException erro)
             {
+                logger.LogInformation("Registro não encontrado ao ativar o quarto {QuartoId}. Motivo: {Motivo}",
+                    id, erro.Message);
                 throw;
             }
             catch (Exception erro)
@@ -150,12 +174,16 @@ namespace Hotelaria.Core.Services
 
                 return QuartoResponse.De(quarto);
             }
-            catch (DomainException)
+            catch (DomainException erro)
             {
+                logger.LogInformation("Regra de negócio impediu a operação ao desativar o quarto {QuartoId}. Motivo: {Motivo}",
+                    id, erro.Message);
                 throw;
             }
-            catch (NaoEncontradoException)
+            catch (NaoEncontradoException erro)
             {
+                logger.LogInformation("Registro não encontrado ao desativar o quarto {QuartoId}. Motivo: {Motivo}",
+                    id, erro.Message);
                 throw;
             }
             catch (Exception erro)
@@ -181,12 +209,16 @@ namespace Hotelaria.Core.Services
                 await quartos.RemoverAsync(quarto);
                 logger.LogInformation("Quarto {QuartoId} removido.", id);
             }
-            catch (DomainException)
+            catch (DomainException erro)
             {
+                logger.LogInformation("Regra de negócio impediu a operação ao excluir o quarto {QuartoId}. Motivo: {Motivo}",
+                    id, erro.Message);
                 throw;
             }
-            catch (NaoEncontradoException)
+            catch (NaoEncontradoException erro)
             {
+                logger.LogInformation("Registro não encontrado ao excluir o quarto {QuartoId}. Motivo: {Motivo}",
+                    id, erro.Message);
                 throw;
             }
             catch (Exception erro)

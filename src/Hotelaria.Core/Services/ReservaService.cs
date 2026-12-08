@@ -39,12 +39,16 @@ namespace Hotelaria.Core.Services
                 logger.LogInformation("Reserva {ReservaId} confirmada para o quarto {QuartoId}.", reserva.Id, quarto.Id);
                 return ReservaResponse.De(reserva);
             }
-            catch (DomainException)
+            catch (DomainException erro)
             {
+                logger.LogInformation("Regra de negócio impediu a operação ao criar a reserva para o quarto {QuartoId}. Motivo: {Motivo}",
+                    request?.QuartoId, erro.Message);
                 throw;
             }
-            catch (NaoEncontradoException)
+            catch (NaoEncontradoException erro)
             {
+                logger.LogInformation("Registro não encontrado ao criar a reserva para o quarto {QuartoId}. Motivo: {Motivo}",
+                    request?.QuartoId, erro.Message);
                 throw;
             }
             catch (Exception erro)
@@ -61,12 +65,16 @@ namespace Hotelaria.Core.Services
                 var reserva = await ObterOuFalharAsync(id);
                 return ReservaResponse.De(reserva);
             }
-            catch (DomainException)
+            catch (DomainException erro)
             {
+                logger.LogInformation("Regra de negócio impediu a operação ao consultar a reserva {ReservaId}. Motivo: {Motivo}",
+                    id, erro.Message);
                 throw;
             }
-            catch (NaoEncontradoException)
+            catch (NaoEncontradoException erro)
             {
+                logger.LogInformation("Registro não encontrado ao consultar a reserva {ReservaId}. Motivo: {Motivo}",
+                    id, erro.Message);
                 throw;
             }
             catch (Exception erro)
@@ -83,12 +91,16 @@ namespace Hotelaria.Core.Services
                 var lista = await reservas.ListarAsync();
                 return lista.Select(ReservaResponse.De).ToList();
             }
-            catch (DomainException)
+            catch (DomainException erro)
             {
+                logger.LogInformation("Regra de negócio impediu a operação ao listar as reservas. Motivo: {Motivo}",
+                    erro.Message);
                 throw;
             }
-            catch (NaoEncontradoException)
+            catch (NaoEncontradoException erro)
             {
+                logger.LogInformation("Registro não encontrado ao listar as reservas. Motivo: {Motivo}",
+                    erro.Message);
                 throw;
             }
             catch (Exception erro)
@@ -111,12 +123,16 @@ namespace Hotelaria.Core.Services
                 logger.LogInformation("Check-in da reserva {ReservaId} realizado.", id);
                 return ReservaResponse.De(reserva);
             }
-            catch (DomainException)
+            catch (DomainException erro)
             {
+                logger.LogInformation("Regra de negócio impediu a operação ao registrar o check-in da reserva {ReservaId}. Motivo: {Motivo}",
+                    id, erro.Message);
                 throw;
             }
-            catch (NaoEncontradoException)
+            catch (NaoEncontradoException erro)
             {
+                logger.LogInformation("Registro não encontrado ao registrar o check-in da reserva {ReservaId}. Motivo: {Motivo}",
+                    id, erro.Message);
                 throw;
             }
             catch (Exception erro)
@@ -139,12 +155,16 @@ namespace Hotelaria.Core.Services
                 logger.LogInformation("Check-out da reserva {ReservaId} realizado.", id);
                 return ReservaResponse.De(reserva);
             }
-            catch (DomainException)
+            catch (DomainException erro)
             {
+                logger.LogInformation("Regra de negócio impediu a operação ao registrar o check-out da reserva {ReservaId}. Motivo: {Motivo}",
+                    id, erro.Message);
                 throw;
             }
-            catch (NaoEncontradoException)
+            catch (NaoEncontradoException erro)
             {
+                logger.LogInformation("Registro não encontrado ao registrar o check-out da reserva {ReservaId}. Motivo: {Motivo}",
+                    id, erro.Message);
                 throw;
             }
             catch (Exception erro)
@@ -167,12 +187,16 @@ namespace Hotelaria.Core.Services
                 logger.LogInformation("Reserva {ReservaId} cancelada.", id);
                 return ReservaResponse.De(reserva);
             }
-            catch (DomainException)
+            catch (DomainException erro)
             {
+                logger.LogInformation("Regra de negócio impediu a operação ao cancelar a reserva {ReservaId}. Motivo: {Motivo}",
+                    id, erro.Message);
                 throw;
             }
-            catch (NaoEncontradoException)
+            catch (NaoEncontradoException erro)
             {
+                logger.LogInformation("Registro não encontrado ao cancelar a reserva {ReservaId}. Motivo: {Motivo}",
+                    id, erro.Message);
                 throw;
             }
             catch (Exception erro)
@@ -197,12 +221,16 @@ namespace Hotelaria.Core.Services
                 await reservas.RemoverAsync(reserva);
                 logger.LogInformation("Reserva {ReservaId} removida.", id);
             }
-            catch (DomainException)
+            catch (DomainException erro)
             {
+                logger.LogInformation("Regra de negócio impediu a operação ao excluir a reserva {ReservaId}. Motivo: {Motivo}",
+                    id, erro.Message);
                 throw;
             }
-            catch (NaoEncontradoException)
+            catch (NaoEncontradoException erro)
             {
+                logger.LogInformation("Registro não encontrado ao excluir a reserva {ReservaId}. Motivo: {Motivo}",
+                    id, erro.Message);
                 throw;
             }
             catch (Exception erro)
