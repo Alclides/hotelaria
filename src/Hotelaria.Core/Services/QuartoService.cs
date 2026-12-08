@@ -53,11 +53,7 @@ namespace Hotelaria.Core.Services
             {
                 throw;
             }
-            catch (NaoEncontradoException)
-            {
-                throw;
-            }
-            catch (Exception erro)
+            catch (Exception erro) when (erro is not NaoEncontradoException)
             {
                 logger.LogDebug(erro, "Falha no serviço ao consultar o quarto {QuartoId}.", id);
                 throw;
@@ -202,6 +198,6 @@ namespace Hotelaria.Core.Services
 
         private async Task<Quarto> ObterOuFalharAsync(Guid id) =>
             await quartos.ObterPorIdAsync(id)
-            ?? throw new NaoEncontradoException("Quarto", id);
+            ?? throw new NaoEncontradoException($"Não encontramos nenhum registro de quarto com o ID '{id}'.");
     }
 }

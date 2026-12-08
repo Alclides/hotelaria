@@ -18,10 +18,10 @@ namespace Hotelaria.Core.Services
             try
             {
                 var hospede = await hospedes.ObterPorIdAsync(request.HospedeId)
-                    ?? throw new NaoEncontradoException("Hóspede", request.HospedeId);
+                    ?? throw new NaoEncontradoException($"Não encontramos nenhum registro de hóspede com o ID '{request.HospedeId}'.");
 
                 var quarto = await quartos.ObterPorIdAsync(request.QuartoId)
-                    ?? throw new NaoEncontradoException("Quarto", request.QuartoId);
+                    ?? throw new NaoEncontradoException($"Não encontramos nenhum registro de quarto com o ID '{request.QuartoId}'.");
 
                 logger.LogInformation("Verificando disponibilidade do quarto {QuartoId} de {DataEntrada:yyyy-MM-dd} a {DataSaida:yyyy-MM-dd}.",
                     quarto.Id, request.DataEntrada, request.DataSaida);
@@ -214,6 +214,6 @@ namespace Hotelaria.Core.Services
 
         private async Task<Reserva> ObterOuFalharAsync(Guid id) =>
             await reservas.ObterPorIdAsync(id)
-            ?? throw new NaoEncontradoException("Reserva", id);
+            ?? throw new NaoEncontradoException($"Não encontramos nenhum registro de reserva com o ID '{id}'.");
     }
 }
