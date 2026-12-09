@@ -51,11 +51,31 @@ namespace Hotelaria.Core.Model
         {
             var digitos = new string((cpf ?? string.Empty).Where(char.IsDigit).ToArray());
 
-            if(digitos.Length != 11)
+            if (digitos.Length != 11 || digitos.Any(digito => !char.IsAsciiDigit(digito)))
             {
                 throw new DomainException("CPF inválido. Deve conter 11 dígitos.");
             }
+
+            if (digitos.All(digito => digito == digitos[0]) ||
+                CalcularDigitoVerificador(digitos, 9) != digitos[9] - '0' ||
+                CalcularDigitoVerificador(digitos, 10) != digitos[10] - '0')
+            {
+                throw new DomainException("CPF inválido.");
+            }
+
             return digitos;
+        }
+
+        private static int CalcularDigitoVerificador(string digitos, int quantidade)
+        {
+            var soma = 0;
+            for (var i = 0; i < quantidade; i++)
+            {
+                soma += (digitos[i] - '0') * (quantidade + 1 - i);
+            }
+
+            var resto = soma % 11;
+            return resto < 2 ? 0 : 11 - resto;
         }
     }
 }

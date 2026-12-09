@@ -155,7 +155,7 @@ public class SqliteTests : IAsyncLifetime
         Assert.Equal([entrada, entrada.AddDays(3)], resultado.Select(reserva => reserva.DataEntrada));
     }
 
-    private static Hospede NovoHospede(string nome = "Hóspede Teste", string cpf = "12345678901") =>
+    private static Hospede NovoHospede(string nome = "Hóspede Teste", string cpf = "12345678909") =>
         new(nome, cpf, "teste@example.com", "11900000000");
 
     private static Quarto NovoQuarto(int numero = 101) =>

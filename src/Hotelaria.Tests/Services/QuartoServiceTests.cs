@@ -136,7 +136,7 @@ public class QuartoServiceTests
     public async Task RemoverAsync_RecusaQuartoComReservaVinculada()
     {
         var quarto = PrepararQuarto();
-        var hospede = new Hospede("Hóspede Teste", "12345678901", "teste@example.com", "11900000000");
+        var hospede = new Hospede("Hóspede Teste", "12345678909", "teste@example.com", "11900000000");
         var entrada = DateOnly.FromDateTime(DateTime.Today).AddDays(7);
         reservas.Reserva = new Reserva(hospede, quarto, entrada, entrada.AddDays(1), 1);
 
