@@ -133,7 +133,7 @@ public abstract class ApiTestBase : IAsyncLifetime
     protected async Task<HospedeResponse> CadastrarHospedeAsync()
     {
         using var resposta = await EnviarAsync(HttpMethod.Post, "/api/hospedes",
-            new CriarHospedeRequest("Hóspede Teste", "12345678901", "teste@example.com", "11900000000"));
+            new CriarHospedeRequest("Hóspede Teste", "12345678909", "teste@example.com", "11900000000"));
         return await LerAsync<HospedeResponse>(resposta, HttpStatusCode.Created);
     }
 

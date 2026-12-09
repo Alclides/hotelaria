@@ -10,11 +10,11 @@ public class HospedesApiTests : ApiTestBase
     public async Task Post_RetornaHospedeCriadoELocalizacao()
     {
         using var resposta = await EnviarAsync(HttpMethod.Post, "/api/hospedes",
-            new CriarHospedeRequest("Hóspede Teste", "123.456.789-01", "teste@example.com", "11900000000"));
+            new CriarHospedeRequest("Hóspede Teste", "123.456.789-09", "teste@example.com", "11900000000"));
 
         var hospede = await LerAsync<HospedeResponse>(resposta, HttpStatusCode.Created);
 
-        Assert.Equal("12345678901", hospede.Cpf);
+        Assert.Equal("12345678909", hospede.Cpf);
         Assert.EndsWith($"/api/hospedes/{hospede.Id}", resposta.Headers.Location?.OriginalString);
     }
 

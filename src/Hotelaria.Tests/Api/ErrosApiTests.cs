@@ -35,9 +35,22 @@ public class ErrosApiTests : ApiTestBase
     public async Task Post_RecusaCampoObrigatorioAusente()
     {
         using var resposta = await EnviarAsync(HttpMethod.Post, "/api/hospedes",
-            new { cpf = "12345678901", email = "teste@example.com", telefone = "11900000000" });
+            new { cpf = "12345678909", email = "teste@example.com", telefone = "11900000000" });
 
         await VerificarErroDeCampoAsync(resposta, "Nome");
+    }
+
+    [Theory]
+    [InlineData("12345678917")]
+    [InlineData("123.456.789-01")]
+    [InlineData("11111111111")]
+    public async Task Post_RecusaCpfInvalido(string cpf)
+    {
+        using var resposta = await EnviarAsync(HttpMethod.Post, "/api/hospedes",
+            new CriarHospedeRequest("Hóspede Teste", cpf, "teste@example.com", "11900000000"));
+
+        var mensagem = await VerificarErroAsync(resposta, HttpStatusCode.BadRequest);
+        Assert.Equal("CPF inválido.", mensagem);
     }
 
     [Fact]

@@ -11,7 +11,7 @@ namespace Hotelaria.Tests.Services;
 
 public class ReservaServiceTests
 {
-    private readonly Hospede hospede = new("Hóspede Teste", "11122233344", "teste@example.com", "11900000000");
+    private readonly Hospede hospede = new("Hóspede Teste", "11122233396", "teste@example.com", "11900000000");
     private readonly Quarto quarto = new(101, TipoQuarto.Solteiro, 1, 150m);
     private readonly DateOnly entrada = DateOnly.FromDateTime(DateTime.Today).AddDays(7);
     private readonly ReservaRepositoryFake reservas = new();

@@ -12,7 +12,7 @@ namespace Hotelaria.Tests.Services;
 public class HospedeServiceTests
 {
     private static readonly CriarHospedeRequest Cadastro = new(
-        "Hóspede Teste", "12345678901", "teste@example.com", "11900000000");
+        "Hóspede Teste", "12345678909", "teste@example.com", "11900000000");
 
     private readonly HospedeRepositoryFake hospedes = new();
     private readonly ReservasVinculadasStub reservas = new();
@@ -26,7 +26,7 @@ public class HospedeServiceTests
     [Fact]
     public async Task CriarAsync_NormalizaNomeCpfEmailETelefone()
     {
-        var pedido = new CriarHospedeRequest("  Hóspede Teste  ", "123.456.789-01",
+        var pedido = new CriarHospedeRequest("  Hóspede Teste  ", "123.456.789-09",
             "  TESTE@EXAMPLE.COM  ", "  11900000000  ");
 
         var resposta = await service.CriarAsync(pedido);
@@ -79,7 +79,7 @@ public class HospedeServiceTests
     {
         PrepararHospede();
 
-        await Assert.ThrowsAsync<DomainException>(() => service.CriarAsync(Cadastro with { Cpf = "123.456.789-01" }));
+        await Assert.ThrowsAsync<DomainException>(() => service.CriarAsync(Cadastro with { Cpf = "123.456.789-09" }));
 
         Assert.Null(hospedes.Adicionado);
     }
