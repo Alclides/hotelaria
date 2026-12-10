@@ -23,6 +23,8 @@ public class HospedesRazorTests : ApiTestBase
             Assert.Contains($"<tr data-id=\"{hospede.Id}\">", html);
             Assert.Contains($"<td>{hospede.Email}</td>", html);
             Assert.Contains("data-acao=\"editar\"", html);
+            Assert.Contains("href=\"/styles.css?v=", html);
+            Assert.Contains("src=\"/app.js?v=", html);
         }
 
         using var css = await Cliente.GetAsync("/styles.css");
