@@ -1,5 +1,7 @@
 const moeda = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' });
 const dialogo = document.querySelector('dialog');
+const campoCpf = document.querySelector('#hospedes input[name="cpf"]');
+const erroCpf = document.getElementById('erro-cpf');
 
 const paineis = {
     hospedes: {
@@ -75,6 +77,84 @@ function mostrarMensagem(elemento, mensagem, erro = false) {
     elemento.hidden = !mensagem;
     elemento.classList.toggle('erro', erro);
 }
+
+function extrairDigitosCpf(valor) {
+    return valor.replace(/[^0-9]/g, '');
+}
+
+function formatarCpf(digitos) {
+    return digitos.replace(/^(\d{3})(\d)/, '$1.$2')
+        .replace(/^(\d{3}\.\d{3})(\d)/, '$1.$2')
+        .replace(/^(\d{3}\.\d{3}\.\d{3})(\d)/, '$1-$2');
+}
+
+function calcularDigitoVerificadorCpf(digitos, quantidade) {
+    let soma = 0;
+    for (let i = 0; i < quantidade; i++) {
+        soma += Number(digitos[i]) * (quantidade + 1 - i);
+    }
+
+    const resto = soma % 11;
+    return resto < 2 ? 0 : 11 - resto;
+}
+
+function mostrarErroCpf(mensagem) {
+    campoCpf.setCustomValidity(mensagem);
+    if (mensagem) {
+        campoCpf.setAttribute('aria-invalid', 'true');
+    } else {
+        campoCpf.removeAttribute('aria-invalid');
+    }
+    if (erroCpf.textContent !== mensagem) {
+        erroCpf.textContent = mensagem;
+    }
+}
+
+function validarCampoCpf(mostrarIncompleto) {
+    const digitos = extrairDigitosCpf(campoCpf.value);
+    if (digitos.length === 0) {
+        mostrarErroCpf(mostrarIncompleto ? 'Informe o CPF.' : '');
+    } else if (digitos.length !== 11) {
+        mostrarErroCpf(mostrarIncompleto ? 'O CPF deve conter 11 dígitos.' : '');
+    } else {
+        const invalido = /^(\d)\1{10}$/.test(digitos) ||
+            calcularDigitoVerificadorCpf(digitos, 9) !== Number(digitos[9]) ||
+            calcularDigitoVerificadorCpf(digitos, 10) !== Number(digitos[10]);
+        mostrarErroCpf(invalido ? 'CPF inválido.' : '');
+    }
+
+    return digitos.length === 11 && campoCpf.validity.valid;
+}
+
+campoCpf.addEventListener('input', evento => {
+    const valor = campoCpf.value;
+    const digitos = extrairDigitosCpf(valor).slice(0, 11);
+    const formatado = formatarCpf(digitos);
+    if (valor !== formatado) {
+        const digitosAntesDoCursor = extrairDigitosCpf(valor.slice(0, campoCpf.selectionStart)).slice(0, 11);
+        let posicao = formatarCpf(digitosAntesDoCursor).length;
+        if (evento.inputType === 'deleteContentForward' && /[.-]/.test(formatado.charAt(posicao))) {
+            posicao++;
+        }
+        campoCpf.value = formatado;
+        campoCpf.setSelectionRange(posicao, posicao);
+    }
+    validarCampoCpf(Boolean(erroCpf.textContent));
+});
+
+campoCpf.addEventListener('blur', () => {
+    validarCampoCpf(Boolean(campoCpf.value || erroCpf.textContent));
+});
+
+campoCpf.addEventListener('invalid', evento => {
+    evento.preventDefault();
+    validarCampoCpf(true);
+    if (campoCpf.form.querySelector(':invalid:not(fieldset)') === campoCpf) {
+        campoCpf.focus();
+    }
+});
+
+campoCpf.form.addEventListener('reset', () => mostrarErroCpf(''));
 
 function adicionarBotao(celula, rotulo, acao) {
     const botao = document.createElement('button');
@@ -180,7 +260,8 @@ function definirEdicao(painel, registro = null) {
     }
     if (registro) {
         for (const campo of formulario.querySelectorAll('fieldset [name]')) {
-            campo.value = registro[campo.name];
+            const valor = registro[campo.name];
+            campo.value = campo === campoCpf ? formatarCpf(extrairDigitosCpf(valor)) : valor;
         }
         formulario.querySelector('input:not([disabled]), select:not([disabled])').focus();
     }
@@ -224,12 +305,18 @@ async function salvar(painel) {
     const formulario = painel.formulario;
     const edicao = painel.edicao;
     const hospedes = painel === paineis.hospedes;
+    if (hospedes && !edicao && !validarCampoCpf(true)) {
+        campoCpf.focus();
+        return;
+    }
+
     const valores = new FormData(formulario);
     valores.delete('__RequestVerificationToken');
     const dados = {};
     for (const [nome, valor] of valores) {
         const campo = formulario.elements.namedItem(nome);
-        const valorConvertido = campo.type === 'number' ? campo.valueAsNumber : valor.trim();
+        const valorConvertido = campo === campoCpf ? extrairDigitosCpf(valor) :
+            campo.type === 'number' ? campo.valueAsNumber : valor.trim();
         if (!hospedes || !edicao || edicao[nome] !== valorConvertido) {
             dados[nome] = valorConvertido;
         }

@@ -59,6 +59,19 @@ label {
     gap: 0.25rem;
 }
 
+#hospedes fieldset {
+    align-items: start;
+}
+
+.campo-cpf .erro {
+    display: block;
+    font-size: 0.875rem;
+}
+
+.campo-cpf input[aria-invalid="true"] {
+    border-color: #a12626;
+}
+
 input, select, button {
     padding: 0.35rem 0.5rem;
     border: 1px solid #9ca9b6;
