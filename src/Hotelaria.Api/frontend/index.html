@@ -22,7 +22,12 @@
                 <h3 data-titulo-formulario>Cadastrar hóspede</h3>
                 <fieldset>
                     <label>Nome <input name="nome" required minlength="3"></label>
-                    <label>CPF <input name="cpf" required inputmode="numeric" data-somente-cadastro></label>
+                    <div class="campo-cpf">
+                        <label>CPF
+                            <input name="cpf" required inputmode="numeric" aria-describedby="erro-cpf" data-somente-cadastro>
+                        </label>
+                        <span id="erro-cpf" class="erro" aria-live="polite"></span>
+                    </div>
                     <label>E-mail <input name="email" type="email" required></label>
                     <label>Telefone <input name="telefone" type="tel" required></label>
                 </fieldset>
