@@ -1,0 +1,51 @@
+@page "/reservas"
+@{
+    ViewData["Titulo"] = "Reservas";
+}
+
+<section id="reservas" aria-labelledby="titulo-reservas">
+    <div class="secao-cabecalho">
+        <h2 id="titulo-reservas">Reservas</h2>
+        <button type="button" data-acao="recarregar">Recarregar lista</button>
+    </div>
+    <form autocomplete="off">
+        <h3 data-titulo-formulario>Cadastrar reserva</h3>
+        <fieldset>
+            <label>Hóspede
+                <select name="hospedeId" required>
+                    <option value="">Selecione</option>
+                </select>
+            </label>
+            <label>Quarto
+                <select name="quartoId" required>
+                    <option value="">Selecione</option>
+                </select>
+            </label>
+            <label>Entrada <input name="dataEntrada" type="date" required></label>
+            <label>Saída <input name="dataSaida" type="date" required></label>
+            <label>Quantidade de hóspedes <input name="quantidadeHospedes" type="number" min="1" required></label>
+        </fieldset>
+        <button type="submit">Salvar</button>
+    </form>
+    <p data-status role="status" hidden></p>
+    <p data-opcoes-status role="status" hidden></p>
+    <p data-lista-status role="status">Carregando reservas…</p>
+    <div class="tabela" role="region" aria-labelledby="titulo-reservas" tabindex="0" hidden>
+        <table aria-labelledby="titulo-reservas">
+            <thead>
+                <tr>
+                    <th scope="col">Hóspede</th>
+                    <th scope="col">Quarto</th>
+                    <th scope="col">Entrada</th>
+                    <th scope="col">Saída</th>
+                    <th scope="col">Noites</th>
+                    <th scope="col">Hóspedes</th>
+                    <th scope="col">Valor total</th>
+                    <th scope="col">Situação</th>
+                    <th scope="col">Ações</th>
+                </tr>
+            </thead>
+            <tbody></tbody>
+        </table>
+    </div>
+</section>

@@ -1,0 +1,47 @@
+@page "/quartos"
+@{
+    ViewData["Titulo"] = "Quartos";
+}
+
+<section id="quartos" aria-labelledby="titulo-quartos">
+    <div class="secao-cabecalho">
+        <h2 id="titulo-quartos">Quartos</h2>
+        <button type="button" data-acao="recarregar">Recarregar lista</button>
+    </div>
+    <form autocomplete="off">
+        <h3 data-titulo-formulario>Cadastrar quarto</h3>
+        <fieldset>
+            <label>Número <input name="numero" type="number" min="1" required data-somente-cadastro></label>
+            <label>Tipo
+                <select name="tipo" required>
+                    <option value="">Selecione</option>
+                    <option value="Solteiro">Solteiro</option>
+                    <option value="Casal">Casal</option>
+                    <option value="Suite">Suíte</option>
+                    <option value="Luxo">Luxo</option>
+                </select>
+            </label>
+            <label>Capacidade <input name="capacidade" type="number" min="1" max="10" required></label>
+            <label>Diária (R$) <input name="valorDiaria" type="number" min="0.01" step="0.01" required></label>
+        </fieldset>
+        <button type="submit">Salvar</button>
+        <button type="button" data-acao="sair-da-edicao" hidden>Sair da edição</button>
+    </form>
+    <p data-status role="status" hidden></p>
+    <p data-lista-status role="status">Carregando quartos…</p>
+    <div class="tabela" role="region" aria-labelledby="titulo-quartos" tabindex="0" hidden>
+        <table aria-labelledby="titulo-quartos">
+            <thead>
+                <tr>
+                    <th scope="col">Número</th>
+                    <th scope="col">Tipo</th>
+                    <th scope="col">Capacidade</th>
+                    <th scope="col">Diária</th>
+                    <th scope="col">Situação</th>
+                    <th scope="col">Ações</th>
+                </tr>
+            </thead>
+            <tbody></tbody>
+        </table>
+    </div>
+</section>

@@ -6,7 +6,6 @@ const erroCpf = document.getElementById('erro-cpf');
 const paineis = {
     hospedes: {
         nome: 'hóspede',
-        metodoEdicao: 'PATCH',
         mensagemVazia: 'Nenhum hóspede cadastrado.',
         colunas: hospede => [hospede.nome, hospede.cpf, hospede.email, hospede.telefone]
     },
@@ -25,9 +24,11 @@ const paineis = {
     reservas: {
         nome: 'reserva',
         mensagemVazia: 'Nenhuma reserva cadastrada.',
+        hospedes: [],
+        quartos: [],
         colunas: reserva => [
-            paineis.hospedes.registros.find(hospede => hospede.id === reserva.hospedeId)?.nome ?? reserva.hospedeId,
-            paineis.quartos.registros.find(quarto => quarto.id === reserva.quartoId)?.numero ?? reserva.quartoId,
+            paineis.reservas.hospedes.find(hospede => hospede.id === reserva.hospedeId)?.nome ?? reserva.hospedeId,
+            paineis.reservas.quartos.find(quarto => quarto.id === reserva.quartoId)?.numero ?? reserva.quartoId,
             reserva.dataEntrada.split('-').reverse().join('/'),
             reserva.dataSaida.split('-').reverse().join('/'),
             reserva.noites,
@@ -38,22 +39,39 @@ const paineis = {
     }
 };
 
-async function requisitar(rota, metodo = 'GET', dados) {
-    const opcoes = { method: metodo };
-    if (dados !== undefined) {
-        opcoes.headers = { 'Content-Type': 'application/json' };
-        opcoes.body = JSON.stringify(dados);
-    }
-
+async function enviarRequisicao(rota, opcoes) {
     const resposta = await fetch(rota, opcoes);
     if (!resposta.ok) {
         const erro = await resposta.json().catch(() => null);
         throw new Error(erro?.mensagem || `Erro na API (HTTP ${resposta.status}).`);
     }
+    return resposta;
+}
 
+async function requisitar(rota, metodo = 'GET', dados, cabecalhos = {}) {
+    const opcoes = { method: metodo, headers: cabecalhos };
+    if (dados !== undefined) {
+        opcoes.headers['Content-Type'] = 'application/json';
+        opcoes.body = JSON.stringify(dados);
+    }
+
+    const resposta = await enviarRequisicao(rota, opcoes);
     if (resposta.status !== 204) {
         return resposta.json();
     }
+}
+
+function rotaHospedes(handler, id) {
+    const parametros = new URLSearchParams({ handler });
+    if (id) {
+        parametros.set('id', id);
+    }
+    return `?${parametros}`;
+}
+
+function enviarHospede(handler, id, dados) {
+    const token = paineis.hospedes.formulario.elements.__RequestVerificationToken.value;
+    return requisitar(rotaHospedes(handler, id), 'POST', dados, { RequestVerificationToken: token });
 }
 
 function mostrarMensagem(elemento, mensagem, erro = false) {
@@ -110,7 +128,7 @@ function validarCampoCpf(mostrarIncompleto) {
     return digitos.length === 11 && campoCpf.validity.valid;
 }
 
-campoCpf.addEventListener('input', evento => {
+campoCpf?.addEventListener('input', evento => {
     const valor = campoCpf.value;
     const digitos = extrairDigitosCpf(valor).slice(0, 11);
     const formatado = formatarCpf(digitos);
@@ -126,11 +144,11 @@ campoCpf.addEventListener('input', evento => {
     validarCampoCpf(Boolean(erroCpf.textContent));
 });
 
-campoCpf.addEventListener('blur', () => {
+campoCpf?.addEventListener('blur', () => {
     validarCampoCpf(Boolean(campoCpf.value || erroCpf.textContent));
 });
 
-campoCpf.addEventListener('invalid', evento => {
+campoCpf?.addEventListener('invalid', evento => {
     evento.preventDefault();
     validarCampoCpf(true);
     if (campoCpf.form.querySelector(':invalid:not(fieldset)') === campoCpf) {
@@ -138,7 +156,7 @@ campoCpf.addEventListener('invalid', evento => {
     }
 });
 
-campoCpf.form.addEventListener('reset', () => mostrarErroCpf(''));
+campoCpf?.form.addEventListener('reset', () => mostrarErroCpf(''));
 
 function adicionarBotao(celula, rotulo, acao) {
     const botao = document.createElement('button');
@@ -194,25 +212,46 @@ function preencherOpcoes(campo, registros, texto) {
     }
 }
 
-async function carregarLista(painel) {
-    mostrarMensagem(painel.statusLista, 'Carregando…');
-    try {
-        painel.registros = await requisitar(painel.rota);
-        renderizarLista(painel);
-        mostrarMensagem(painel.statusLista, painel.registros.length ? '' : painel.mensagemVazia);
+async function carregarOpcoesReserva(painel) {
+    const [hospedes, quartos] = await Promise.allSettled([
+        requisitar('/api/hospedes'),
+        requisitar('/api/quartos')
+    ]);
+    const campos = painel.formulario.elements;
+    if (hospedes.status === 'fulfilled') {
+        painel.hospedes = hospedes.value;
+        preencherOpcoes(campos.hospedeId, painel.hospedes, hospede => hospede.nome);
+    }
+    if (quartos.status === 'fulfilled') {
+        painel.quartos = quartos.value;
+        const ativos = painel.quartos.filter(quarto => quarto.ativo);
+        preencherOpcoes(campos.quartoId, ativos, quarto => `Quarto ${quarto.numero}`);
+    }
 
-        const camposReserva = paineis.reservas.formulario.elements;
+    const mensagens = [hospedes, quartos]
+        .filter(resultado => resultado.status === 'rejected')
+        .map(resultado => resultado.reason.message);
+    mostrarMensagem(painel.secao.querySelector('[data-opcoes-status]'), [...new Set(mensagens)].join(' '), true);
+}
+
+async function carregarLista(painel, atualizarOpcoes = false) {
+    mostrarMensagem(painel.statusLista, 'Carregando…');
+    const opcoes = painel === paineis.reservas && atualizarOpcoes ? carregarOpcoesReserva(painel) : undefined;
+    try {
         if (painel === paineis.hospedes) {
-            preencherOpcoes(camposReserva.hospedeId, painel.registros, hospede => hospede.nome);
-            renderizarLista(paineis.reservas);
+            const resposta = await enviarRequisicao(rotaHospedes('ListarHospedes'));
+            const corpo = painel.tabela.querySelector('tbody');
+            corpo.innerHTML = await resposta.text();
+            painel.tabela.hidden = corpo.rows.length === 0;
+        } else {
+            const [registros] = await Promise.all([requisitar(painel.rota), opcoes]);
+            painel.registros = registros;
+            renderizarLista(painel);
         }
-        if (painel === paineis.quartos) {
-            const ativos = painel.registros.filter(quarto => quarto.ativo);
-            preencherOpcoes(camposReserva.quartoId, ativos, quarto => `Quarto ${quarto.numero}`);
-            renderizarLista(paineis.reservas);
-        }
+        mostrarMensagem(painel.statusLista, painel.tabela.hidden ? painel.mensagemVazia : '');
     } catch (erro) {
         mostrarMensagem(painel.statusLista, erro.message, true);
+        await opcoes;
     }
 }
 
@@ -231,7 +270,7 @@ function definirEdicao(painel, registro = null) {
         campo.disabled = Boolean(registro);
     }
     if (registro) {
-        for (const campo of formulario.querySelectorAll('[name]')) {
+        for (const campo of formulario.querySelectorAll('fieldset [name]')) {
             const valor = registro[campo.name];
             campo.value = campo === campoCpf ? formatarCpf(extrairDigitosCpf(valor)) : valor;
         }
@@ -276,17 +315,20 @@ async function executar(painel, operacao) {
 async function salvar(painel) {
     const formulario = painel.formulario;
     const edicao = painel.edicao;
-    if (painel === paineis.hospedes && !edicao && !validarCampoCpf(true)) {
+    const hospedes = painel === paineis.hospedes;
+    if (hospedes && !edicao && !validarCampoCpf(true)) {
         campoCpf.focus();
         return;
     }
 
+    const valores = new FormData(formulario);
+    valores.delete('__RequestVerificationToken');
     const dados = {};
-    for (const [nome, valor] of new FormData(formulario)) {
+    for (const [nome, valor] of valores) {
         const campo = formulario.elements.namedItem(nome);
         const valorConvertido = campo === campoCpf ? extrairDigitosCpf(valor) :
             campo.type === 'number' ? campo.valueAsNumber : valor.trim();
-        if (!edicao || painel.metodoEdicao !== 'PATCH' || edicao[nome] !== valorConvertido) {
+        if (!hospedes || !edicao || edicao[nome] !== valorConvertido) {
             dados[nome] = valorConvertido;
         }
     }
@@ -296,8 +338,12 @@ async function salvar(painel) {
     campos.disabled = true;
     botao.disabled = true;
     try {
-        const rota = edicao ? `${painel.rota}/${edicao.id}` : painel.rota;
-        await requisitar(rota, edicao ? painel.metodoEdicao : 'POST', dados);
+        if (hospedes) {
+            await enviarHospede(edicao ? 'AtualizarHospede' : 'CriarHospede', edicao?.id, dados);
+        } else {
+            const rota = edicao ? `${painel.rota}/${edicao.id}` : painel.rota;
+            await requisitar(rota, edicao ? painel.metodoEdicao : 'POST', dados);
+        }
         definirEdicao(painel);
         mostrarMensagem(painel.status, 'Registro salvo.');
         await carregarLista(painel);
@@ -310,7 +356,7 @@ async function salvar(painel) {
 async function executarAcao(painel, botao) {
     const acao = botao.dataset.acao;
     if (acao === 'recarregar') {
-        await carregarLista(painel);
+        await carregarLista(painel, true);
         return;
     }
     if (acao === 'sair-da-edicao') {
@@ -319,7 +365,8 @@ async function executarAcao(painel, botao) {
     }
 
     const id = botao.closest('tr').dataset.id;
-    const rota = `${painel.rota}/${id}`;
+    const hospedes = painel === paineis.hospedes;
+    const rota = hospedes ? rotaHospedes('ObterHospede', id) : `${painel.rota}/${id}`;
     if (acao === 'ver' || acao === 'editar') {
         const registro = await requisitar(rota);
         if (acao === 'ver') {
@@ -334,7 +381,11 @@ async function executarAcao(painel, botao) {
         if (!window.confirm('Excluir este registro?')) {
             return;
         }
-        await requisitar(rota, 'DELETE');
+        if (hospedes) {
+            await enviarHospede('ExcluirHospede', id);
+        } else {
+            await requisitar(rota, 'DELETE');
+        }
         if (painel.edicao?.id === id) {
             definirEdicao(painel);
         }
@@ -346,27 +397,26 @@ async function executarAcao(painel, botao) {
     await carregarLista(painel);
 }
 
-for (const [recurso, painel] of Object.entries(paineis)) {
-    painel.rota = `/api/${recurso}`;
-    painel.secao = document.getElementById(recurso);
-    painel.formulario = painel.secao.querySelector('form');
-    painel.status = painel.secao.querySelector('[data-status]');
-    painel.statusLista = painel.secao.querySelector('[data-lista-status]');
-    painel.tabela = painel.secao.querySelector('.tabela');
-    painel.registros = [];
+const secao = document.querySelector('main > section');
+const painelAtual = paineis[secao.id];
+painelAtual.rota = `/api/${secao.id}`;
+painelAtual.secao = secao;
+painelAtual.formulario = secao.querySelector('form');
+painelAtual.status = secao.querySelector('[data-status]');
+painelAtual.statusLista = secao.querySelector('[data-lista-status]');
+painelAtual.tabela = secao.querySelector('.tabela');
 
-    painel.formulario.addEventListener('submit', evento => {
-        evento.preventDefault();
-        executar(painel, () => salvar(painel));
-    });
-    painel.secao.addEventListener('click', evento => {
-        const botao = evento.target.closest('button[data-acao]');
-        if (botao) {
-            executar(painel, () => executarAcao(painel, botao));
-        }
-    });
-}
+painelAtual.formulario.addEventListener('submit', evento => {
+    evento.preventDefault();
+    executar(painelAtual, () => salvar(painelAtual));
+});
+secao.addEventListener('click', evento => {
+    const botao = evento.target.closest('button[data-acao]');
+    if (botao) {
+        executar(painelAtual, () => executarAcao(painelAtual, botao));
+    }
+});
 
-for (const painel of Object.values(paineis)) {
-    executar(painel, () => carregarLista(painel));
+if (painelAtual !== paineis.hospedes) {
+    executar(painelAtual, () => carregarLista(painelAtual, true));
 }
