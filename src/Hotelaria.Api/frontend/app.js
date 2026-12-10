@@ -4,7 +4,6 @@ const dialogo = document.querySelector('dialog');
 const paineis = {
     hospedes: {
         nome: 'hóspede',
-        metodoEdicao: 'PATCH',
         mensagemVazia: 'Nenhum hóspede cadastrado.',
         colunas: hospede => [hospede.nome, hospede.cpf, hospede.email, hospede.telefone]
     },
@@ -36,22 +35,39 @@ const paineis = {
     }
 };
 
-async function requisitar(rota, metodo = 'GET', dados) {
-    const opcoes = { method: metodo };
-    if (dados !== undefined) {
-        opcoes.headers = { 'Content-Type': 'application/json' };
-        opcoes.body = JSON.stringify(dados);
-    }
-
+async function enviarRequisicao(rota, opcoes) {
     const resposta = await fetch(rota, opcoes);
     if (!resposta.ok) {
         const erro = await resposta.json().catch(() => null);
         throw new Error(erro?.mensagem || `Erro na API (HTTP ${resposta.status}).`);
     }
+    return resposta;
+}
 
+async function requisitar(rota, metodo = 'GET', dados, cabecalhos = {}) {
+    const opcoes = { method: metodo, headers: cabecalhos };
+    if (dados !== undefined) {
+        opcoes.headers['Content-Type'] = 'application/json';
+        opcoes.body = JSON.stringify(dados);
+    }
+
+    const resposta = await enviarRequisicao(rota, opcoes);
     if (resposta.status !== 204) {
         return resposta.json();
     }
+}
+
+function rotaHospedes(handler, id) {
+    const parametros = new URLSearchParams({ handler });
+    if (id) {
+        parametros.set('id', id);
+    }
+    return `?${parametros}`;
+}
+
+function enviarHospede(handler, id, dados) {
+    const token = paineis.hospedes.formulario.elements.__RequestVerificationToken.value;
+    return requisitar(rotaHospedes(handler, id), 'POST', dados, { RequestVerificationToken: token });
 }
 
 function mostrarMensagem(elemento, mensagem, erro = false) {
@@ -114,21 +130,33 @@ function preencherOpcoes(campo, registros, texto) {
     }
 }
 
+function atualizarHospedes() {
+    const painel = paineis.hospedes;
+    painel.registros = Array.from(painel.tabela.querySelectorAll('tbody tr'), linha => ({
+        id: linha.dataset.id,
+        nome: linha.cells[0].textContent
+    }));
+    painel.tabela.hidden = painel.registros.length === 0;
+    preencherOpcoes(paineis.reservas.formulario.elements.hospedeId, painel.registros, hospede => hospede.nome);
+    renderizarLista(paineis.reservas);
+}
+
 async function carregarLista(painel) {
     mostrarMensagem(painel.statusLista, 'Carregando…');
     try {
-        painel.registros = await requisitar(painel.rota);
-        renderizarLista(painel);
+        if (painel === paineis.hospedes) {
+            const resposta = await enviarRequisicao(rotaHospedes('ListarHospedes'));
+            painel.tabela.querySelector('tbody').innerHTML = await resposta.text();
+            atualizarHospedes();
+        } else {
+            painel.registros = await requisitar(painel.rota);
+            renderizarLista(painel);
+        }
         mostrarMensagem(painel.statusLista, painel.registros.length ? '' : painel.mensagemVazia);
 
-        const camposReserva = paineis.reservas.formulario.elements;
-        if (painel === paineis.hospedes) {
-            preencherOpcoes(camposReserva.hospedeId, painel.registros, hospede => hospede.nome);
-            renderizarLista(paineis.reservas);
-        }
         if (painel === paineis.quartos) {
             const ativos = painel.registros.filter(quarto => quarto.ativo);
-            preencherOpcoes(camposReserva.quartoId, ativos, quarto => `Quarto ${quarto.numero}`);
+            preencherOpcoes(paineis.reservas.formulario.elements.quartoId, ativos, quarto => `Quarto ${quarto.numero}`);
             renderizarLista(paineis.reservas);
         }
     } catch (erro) {
@@ -151,7 +179,7 @@ function definirEdicao(painel, registro = null) {
         campo.disabled = Boolean(registro);
     }
     if (registro) {
-        for (const campo of formulario.querySelectorAll('[name]')) {
+        for (const campo of formulario.querySelectorAll('fieldset [name]')) {
             campo.value = registro[campo.name];
         }
         formulario.querySelector('input:not([disabled]), select:not([disabled])').focus();
@@ -195,11 +223,14 @@ async function executar(painel, operacao) {
 async function salvar(painel) {
     const formulario = painel.formulario;
     const edicao = painel.edicao;
+    const hospedes = painel === paineis.hospedes;
+    const valores = new FormData(formulario);
+    valores.delete('__RequestVerificationToken');
     const dados = {};
-    for (const [nome, valor] of new FormData(formulario)) {
+    for (const [nome, valor] of valores) {
         const campo = formulario.elements.namedItem(nome);
         const valorConvertido = campo.type === 'number' ? campo.valueAsNumber : valor.trim();
-        if (!edicao || painel.metodoEdicao !== 'PATCH' || edicao[nome] !== valorConvertido) {
+        if (!hospedes || !edicao || edicao[nome] !== valorConvertido) {
             dados[nome] = valorConvertido;
         }
     }
@@ -209,8 +240,12 @@ async function salvar(painel) {
     campos.disabled = true;
     botao.disabled = true;
     try {
-        const rota = edicao ? `${painel.rota}/${edicao.id}` : painel.rota;
-        await requisitar(rota, edicao ? painel.metodoEdicao : 'POST', dados);
+        if (hospedes) {
+            await enviarHospede(edicao ? 'AtualizarHospede' : 'CriarHospede', edicao?.id, dados);
+        } else {
+            const rota = edicao ? `${painel.rota}/${edicao.id}` : painel.rota;
+            await requisitar(rota, edicao ? painel.metodoEdicao : 'POST', dados);
+        }
         definirEdicao(painel);
         mostrarMensagem(painel.status, 'Registro salvo.');
         await carregarLista(painel);
@@ -232,7 +267,8 @@ async function executarAcao(painel, botao) {
     }
 
     const id = botao.closest('tr').dataset.id;
-    const rota = `${painel.rota}/${id}`;
+    const hospedes = painel === paineis.hospedes;
+    const rota = hospedes ? rotaHospedes('ObterHospede', id) : `${painel.rota}/${id}`;
     if (acao === 'ver' || acao === 'editar') {
         const registro = await requisitar(rota);
         if (acao === 'ver') {
@@ -247,7 +283,11 @@ async function executarAcao(painel, botao) {
         if (!window.confirm('Excluir este registro?')) {
             return;
         }
-        await requisitar(rota, 'DELETE');
+        if (hospedes) {
+            await enviarHospede('ExcluirHospede', id);
+        } else {
+            await requisitar(rota, 'DELETE');
+        }
         if (painel.edicao?.id === id) {
             definirEdicao(painel);
         }
@@ -280,6 +320,7 @@ for (const [recurso, painel] of Object.entries(paineis)) {
     });
 }
 
-for (const painel of Object.values(paineis)) {
+atualizarHospedes();
+for (const painel of [paineis.quartos, paineis.reservas]) {
     executar(painel, () => carregarLista(painel));
 }

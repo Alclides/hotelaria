@@ -44,6 +44,7 @@ builder.Services
         };
     });
 builder.Services.AddSingleton<IClientErrorFactory, RespostasDeErroDoMvc>();
+builder.Services.AddRazorPages(options => options.Conventions.AddPageRoute("/Index", "/index.html"));
 builder.Services.AddOpenApi();
 
 builder.Services.AddScoped<IHospedeService, HospedeService>();
@@ -71,11 +72,11 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
-app.UseDefaultFiles();
 app.UseStaticFiles();
 
 app.UseAuthorization();
 
 app.MapControllers();
+app.MapRazorPages();
 
 app.Run();

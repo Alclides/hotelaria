@@ -1,3 +1,9 @@
+@page
+@model Hotelaria.Api.Pages.IndexModel
+@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+@{
+    Layout = null;
+}
 <!doctype html>
 <html lang="pt-BR">
 <head>
@@ -18,7 +24,7 @@
 
         <section id="hospedes" aria-labelledby="titulo-hospedes">
             <h2 id="titulo-hospedes">Hóspedes</h2>
-            <form autocomplete="off">
+            <form method="post" asp-antiforgery="true" autocomplete="off">
                 <h3 data-titulo-formulario>Cadastrar hóspede</h3>
                 <fieldset>
                     <label>Nome <input name="nome" required minlength="3"></label>
@@ -31,8 +37,8 @@
             </form>
             <p data-status role="status" hidden></p>
             <button type="button" data-acao="recarregar">Recarregar lista</button>
-            <p data-lista-status role="status">Carregando hóspedes…</p>
-            <div class="tabela" hidden>
+            <p data-lista-status role="status" class="@(Model.ErroListaHospedes is null ? null : "erro")" hidden="@(Model.Hospedes.Count > 0)">@(Model.ErroListaHospedes ?? "Nenhum hóspede cadastrado.")</p>
+            <div class="tabela" hidden="@(Model.Hospedes.Count == 0)">
                 <table aria-labelledby="titulo-hospedes">
                     <thead>
                         <tr>
@@ -43,7 +49,9 @@
                             <th scope="col">Ações</th>
                         </tr>
                     </thead>
-                    <tbody></tbody>
+                    <tbody>
+                        <partial name="_LinhasHospedes" model="Model.Hospedes" />
+                    </tbody>
                 </table>
             </div>
         </section>
