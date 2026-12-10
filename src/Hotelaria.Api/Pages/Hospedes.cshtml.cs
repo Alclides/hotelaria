@@ -7,7 +7,7 @@ using Microsoft.AspNetCore.Mvc.RazorPages;
 
 namespace Hotelaria.Api.Pages;
 
-public class IndexModel(IHospedeService hospedes, ILogger<IndexModel> logger) : PageModel
+public class HospedesModel(IHospedeService hospedes, ILogger<HospedesModel> logger) : PageModel
 {
     private const string FalhaLista = "Não foi possível consultar a lista de hóspedes.";
 

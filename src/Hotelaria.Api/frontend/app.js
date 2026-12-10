@@ -24,9 +24,11 @@ const paineis = {
     reservas: {
         nome: 'reserva',
         mensagemVazia: 'Nenhuma reserva cadastrada.',
+        hospedes: [],
+        quartos: [],
         colunas: reserva => [
-            paineis.hospedes.registros.find(hospede => hospede.id === reserva.hospedeId)?.nome ?? reserva.hospedeId,
-            paineis.quartos.registros.find(quarto => quarto.id === reserva.quartoId)?.numero ?? reserva.quartoId,
+            paineis.reservas.hospedes.find(hospede => hospede.id === reserva.hospedeId)?.nome ?? reserva.hospedeId,
+            paineis.reservas.quartos.find(quarto => quarto.id === reserva.quartoId)?.numero ?? reserva.quartoId,
             reserva.dataEntrada.split('-').reverse().join('/'),
             reserva.dataSaida.split('-').reverse().join('/'),
             reserva.noites,
@@ -126,7 +128,7 @@ function validarCampoCpf(mostrarIncompleto) {
     return digitos.length === 11 && campoCpf.validity.valid;
 }
 
-campoCpf.addEventListener('input', evento => {
+campoCpf?.addEventListener('input', evento => {
     const valor = campoCpf.value;
     const digitos = extrairDigitosCpf(valor).slice(0, 11);
     const formatado = formatarCpf(digitos);
@@ -142,11 +144,11 @@ campoCpf.addEventListener('input', evento => {
     validarCampoCpf(Boolean(erroCpf.textContent));
 });
 
-campoCpf.addEventListener('blur', () => {
+campoCpf?.addEventListener('blur', () => {
     validarCampoCpf(Boolean(campoCpf.value || erroCpf.textContent));
 });
 
-campoCpf.addEventListener('invalid', evento => {
+campoCpf?.addEventListener('invalid', evento => {
     evento.preventDefault();
     validarCampoCpf(true);
     if (campoCpf.form.querySelector(':invalid:not(fieldset)') === campoCpf) {
@@ -154,7 +156,7 @@ campoCpf.addEventListener('invalid', evento => {
     }
 });
 
-campoCpf.form.addEventListener('reset', () => mostrarErroCpf(''));
+campoCpf?.form.addEventListener('reset', () => mostrarErroCpf(''));
 
 function adicionarBotao(celula, rotulo, acao) {
     const botao = document.createElement('button');
@@ -210,37 +212,46 @@ function preencherOpcoes(campo, registros, texto) {
     }
 }
 
-function atualizarHospedes() {
-    const painel = paineis.hospedes;
-    painel.registros = Array.from(painel.tabela.querySelectorAll('tbody tr'), linha => ({
-        id: linha.dataset.id,
-        nome: linha.cells[0].textContent
-    }));
-    painel.tabela.hidden = painel.registros.length === 0;
-    preencherOpcoes(paineis.reservas.formulario.elements.hospedeId, painel.registros, hospede => hospede.nome);
-    renderizarLista(paineis.reservas);
+async function carregarOpcoesReserva(painel) {
+    const [hospedes, quartos] = await Promise.allSettled([
+        requisitar('/api/hospedes'),
+        requisitar('/api/quartos')
+    ]);
+    const campos = painel.formulario.elements;
+    if (hospedes.status === 'fulfilled') {
+        painel.hospedes = hospedes.value;
+        preencherOpcoes(campos.hospedeId, painel.hospedes, hospede => hospede.nome);
+    }
+    if (quartos.status === 'fulfilled') {
+        painel.quartos = quartos.value;
+        const ativos = painel.quartos.filter(quarto => quarto.ativo);
+        preencherOpcoes(campos.quartoId, ativos, quarto => `Quarto ${quarto.numero}`);
+    }
+
+    const mensagens = [hospedes, quartos]
+        .filter(resultado => resultado.status === 'rejected')
+        .map(resultado => resultado.reason.message);
+    mostrarMensagem(painel.secao.querySelector('[data-opcoes-status]'), [...new Set(mensagens)].join(' '), true);
 }
 
-async function carregarLista(painel) {
+async function carregarLista(painel, atualizarOpcoes = false) {
     mostrarMensagem(painel.statusLista, 'Carregando…');
+    const opcoes = painel === paineis.reservas && atualizarOpcoes ? carregarOpcoesReserva(painel) : undefined;
     try {
         if (painel === paineis.hospedes) {
             const resposta = await enviarRequisicao(rotaHospedes('ListarHospedes'));
-            painel.tabela.querySelector('tbody').innerHTML = await resposta.text();
-            atualizarHospedes();
+            const corpo = painel.tabela.querySelector('tbody');
+            corpo.innerHTML = await resposta.text();
+            painel.tabela.hidden = corpo.rows.length === 0;
         } else {
-            painel.registros = await requisitar(painel.rota);
+            const [registros] = await Promise.all([requisitar(painel.rota), opcoes]);
+            painel.registros = registros;
             renderizarLista(painel);
         }
-        mostrarMensagem(painel.statusLista, painel.registros.length ? '' : painel.mensagemVazia);
-
-        if (painel === paineis.quartos) {
-            const ativos = painel.registros.filter(quarto => quarto.ativo);
-            preencherOpcoes(paineis.reservas.formulario.elements.quartoId, ativos, quarto => `Quarto ${quarto.numero}`);
-            renderizarLista(paineis.reservas);
-        }
+        mostrarMensagem(painel.statusLista, painel.tabela.hidden ? painel.mensagemVazia : '');
     } catch (erro) {
         mostrarMensagem(painel.statusLista, erro.message, true);
+        await opcoes;
     }
 }
 
@@ -345,7 +356,7 @@ async function salvar(painel) {
 async function executarAcao(painel, botao) {
     const acao = botao.dataset.acao;
     if (acao === 'recarregar') {
-        await carregarLista(painel);
+        await carregarLista(painel, true);
         return;
     }
     if (acao === 'sair-da-edicao') {
@@ -386,28 +397,26 @@ async function executarAcao(painel, botao) {
     await carregarLista(painel);
 }
 
-for (const [recurso, painel] of Object.entries(paineis)) {
-    painel.rota = `/api/${recurso}`;
-    painel.secao = document.getElementById(recurso);
-    painel.formulario = painel.secao.querySelector('form');
-    painel.status = painel.secao.querySelector('[data-status]');
-    painel.statusLista = painel.secao.querySelector('[data-lista-status]');
-    painel.tabela = painel.secao.querySelector('.tabela');
-    painel.registros = [];
+const secao = document.querySelector('main > section');
+const painelAtual = paineis[secao.id];
+painelAtual.rota = `/api/${secao.id}`;
+painelAtual.secao = secao;
+painelAtual.formulario = secao.querySelector('form');
+painelAtual.status = secao.querySelector('[data-status]');
+painelAtual.statusLista = secao.querySelector('[data-lista-status]');
+painelAtual.tabela = secao.querySelector('.tabela');
 
-    painel.formulario.addEventListener('submit', evento => {
-        evento.preventDefault();
-        executar(painel, () => salvar(painel));
-    });
-    painel.secao.addEventListener('click', evento => {
-        const botao = evento.target.closest('button[data-acao]');
-        if (botao) {
-            executar(painel, () => executarAcao(painel, botao));
-        }
-    });
-}
+painelAtual.formulario.addEventListener('submit', evento => {
+    evento.preventDefault();
+    executar(painelAtual, () => salvar(painelAtual));
+});
+secao.addEventListener('click', evento => {
+    const botao = evento.target.closest('button[data-acao]');
+    if (botao) {
+        executar(painelAtual, () => executarAcao(painelAtual, botao));
+    }
+});
 
-atualizarHospedes();
-for (const painel of [paineis.quartos, paineis.reservas]) {
-    executar(painel, () => carregarLista(painel));
+if (painelAtual !== paineis.hospedes) {
+    executar(painelAtual, () => carregarLista(painelAtual, true));
 }

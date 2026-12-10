@@ -10,16 +10,16 @@ namespace Hotelaria.Tests.Api;
 public class HospedesRazorTests : ApiTestBase
 {
     [Fact]
-    public async Task PaginaInicial_RenderizaHospedesEMantemAsTresSecoes()
+    public async Task RotasDeHospedes_RenderizamCadastroELista()
     {
         var hospede = await CadastrarHospedeAsync();
 
-        foreach (var rota in new[] { "/", "/index.html" })
+        foreach (var rota in new[] { "/", "/index.html", "/hospedes" })
         {
             var html = await Cliente.GetStringAsync(rota);
             Assert.Contains("<section id=\"hospedes\"", html);
-            Assert.Contains("<section id=\"quartos\"", html);
-            Assert.Contains("<section id=\"reservas\"", html);
+            Assert.DoesNotContain("<section id=\"quartos\"", html);
+            Assert.DoesNotContain("<section id=\"reservas\"", html);
             Assert.Contains($"<tr data-id=\"{hospede.Id}\">", html);
             Assert.Contains($"<td>{hospede.Email}</td>", html);
             Assert.Contains("data-acao=\"editar\"", html);
@@ -31,6 +31,22 @@ public class HospedesRazorTests : ApiTestBase
         using var script = await Cliente.GetAsync("/app.js");
         Assert.Equal(HttpStatusCode.OK, css.StatusCode);
         Assert.Equal(HttpStatusCode.OK, script.StatusCode);
+    }
+
+    [Theory]
+    [InlineData("hospedes")]
+    [InlineData("quartos")]
+    [InlineData("reservas")]
+    public async Task Pagina_RenderizaApenasSuaSecaoEDestacaLinkAtual(string secao)
+    {
+        var html = await Cliente.GetStringAsync($"/{secao}");
+        Assert.Equal(secao, Assert.Single(Regex.Matches(html, "<section id=\"([^\"]+)\"")).Groups[1].Value);
+        Assert.Equal(secao, Assert.Single(Regex.Matches(html, "href=\"/([^\"]+)\" aria-current=\"page\"")).Groups[1].Value);
+
+        foreach (var destino in new[] { "hospedes", "quartos", "reservas" })
+            Assert.Contains($"href=\"/{destino}\"", html);
+
+        Assert.Contains("<dialog", html);
     }
 
     [Fact]

@@ -1,0 +1,37 @@
+@{
+    var pagina = ViewContext.RouteData.Values["page"] as string;
+}
+<!doctype html>
+<html lang="pt-BR">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>@ViewData["Titulo"] · Hotelaria</title>
+    <link rel="stylesheet" href="~/styles.css" asp-append-version="true">
+    <script src="~/app.js" asp-append-version="true" defer></script>
+</head>
+<body>
+    <header class="cabecalho">
+        <div class="cabecalho-conteudo">
+            <h1>Hotelaria</h1>
+            <nav aria-label="Páginas do Hotelaria">
+                <a href="~/hospedes" aria-current="@(pagina == "/Hospedes" ? "page" : null)">Hóspedes</a>
+                <a href="~/quartos" aria-current="@(pagina == "/Quartos" ? "page" : null)">Quartos</a>
+                <a href="~/reservas" aria-current="@(pagina == "/Reservas" ? "page" : null)">Reservas</a>
+            </nav>
+        </div>
+    </header>
+
+    <main>
+        @RenderBody()
+    </main>
+
+    <dialog aria-labelledby="titulo-detalhes">
+        <h2 id="titulo-detalhes"></h2>
+        <dl></dl>
+        <form method="dialog">
+            <button type="submit">Fechar</button>
+        </form>
+    </dialog>
+</body>
+</html>

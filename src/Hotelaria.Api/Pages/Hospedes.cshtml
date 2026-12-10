@@ -1,0 +1,46 @@
+@page "/hospedes"
+@model Hotelaria.Api.Pages.HospedesModel
+@{
+    ViewData["Titulo"] = "Hóspedes";
+}
+
+<section id="hospedes" aria-labelledby="titulo-hospedes">
+    <div class="secao-cabecalho">
+        <h2 id="titulo-hospedes">Hóspedes</h2>
+        <button type="button" data-acao="recarregar">Recarregar lista</button>
+    </div>
+    <form method="post" asp-antiforgery="true" autocomplete="off">
+        <h3 data-titulo-formulario>Cadastrar hóspede</h3>
+        <fieldset>
+            <label>Nome <input name="nome" required minlength="3"></label>
+            <div class="campo-cpf">
+                <label>CPF
+                    <input name="cpf" required inputmode="numeric" aria-describedby="erro-cpf" data-somente-cadastro>
+                </label>
+                <span id="erro-cpf" class="erro" aria-live="polite"></span>
+            </div>
+            <label>E-mail <input name="email" type="email" required></label>
+            <label>Telefone <input name="telefone" type="tel" required></label>
+        </fieldset>
+        <button type="submit">Salvar</button>
+        <button type="button" data-acao="sair-da-edicao" hidden>Sair da edição</button>
+    </form>
+    <p data-status role="status" hidden></p>
+    <p data-lista-status role="status" class="@(Model.ErroListaHospedes is null ? null : "erro")" hidden="@(Model.Hospedes.Count > 0)">@(Model.ErroListaHospedes ?? "Nenhum hóspede cadastrado.")</p>
+    <div class="tabela" role="region" aria-labelledby="titulo-hospedes" tabindex="0" hidden="@(Model.Hospedes.Count == 0)">
+        <table aria-labelledby="titulo-hospedes">
+            <thead>
+                <tr>
+                    <th scope="col">Nome</th>
+                    <th scope="col">CPF</th>
+                    <th scope="col">E-mail</th>
+                    <th scope="col">Telefone</th>
+                    <th scope="col">Ações</th>
+                </tr>
+            </thead>
+            <tbody>
+                <partial name="_LinhasHospedes" model="Model.Hospedes" />
+            </tbody>
+        </table>
+    </div>
+</section>
