@@ -367,6 +367,9 @@ public class ReservaServiceTests
         public Task<Hospede?> ObterPorIdAsync(Guid id) =>
             Task.FromResult<Hospede?>(hospede.Id == id ? hospede : null);
 
+        public Task<ResultadoPaginado<Hospede>> ListarPaginadoAsync(PaginacaoRequest paginacao) =>
+            throw new NotSupportedException();
+
         public Task<IReadOnlyList<Hospede>> ListarAsync() => throw new NotSupportedException();
         public Task<bool> ExisteCpfAsync(string cpf) => throw new NotSupportedException();
         public Task AdicionarAsync(Hospede hospede) => throw new NotSupportedException();

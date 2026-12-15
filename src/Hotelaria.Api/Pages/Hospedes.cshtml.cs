@@ -11,14 +11,14 @@ public class HospedesModel(IHospedeService hospedes, ILogger<HospedesModel> logg
 {
     private const string FalhaLista = "Não foi possível consultar a lista de hóspedes.";
 
-    public IReadOnlyList<HospedeResponse> Hospedes { get; private set; } = [];
+    public ResultadoPaginado<HospedeResponse> Hospedes { get; private set; } = new([], 1, 20, 0);
     public string? ErroListaHospedes { get; private set; }
 
     public async Task OnGetAsync()
     {
         try
         {
-            Hospedes = await hospedes.ListarAsync();
+            Hospedes = await hospedes.ListarPaginadoAsync(new());
         }
         catch (Exception erro)
         {
@@ -27,8 +27,21 @@ public class HospedesModel(IHospedeService hospedes, ILogger<HospedesModel> logg
         }
     }
 
-    public Task<IActionResult> OnGetListarHospedesAsync() => ExecutarAsync(
-        async () => Partial("_LinhasHospedes", await hospedes.ListarAsync()), FalhaLista);
+    public Task<IActionResult> OnGetListarHospedesAsync([FromQuery] PaginacaoRequest paginacao) =>
+        ExecutarAsync(async () =>
+        {
+            var resultado = await hospedes.ListarPaginadoAsync(paginacao);
+            // A exclusão do último item pode remover a página atual.
+            var ultima = Math.Max(1, resultado.TotalPaginas);
+            if (resultado.PaginaAtual > ultima)
+                resultado = await hospedes.ListarPaginadoAsync(new()
+                {
+                    Pagina = ultima,
+                    TamanhoPagina = resultado.TamanhoPagina
+                });
+
+            return Partial("_GridHospedes", resultado);
+        }, FalhaLista);
 
     public Task<IActionResult> OnGetObterHospedeAsync(Guid id) => ExecutarAsync(
         async () => new JsonResult(await hospedes.ObterPorIdAsync(id)),

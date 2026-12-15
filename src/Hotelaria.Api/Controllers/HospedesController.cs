@@ -13,13 +13,14 @@ namespace Hotelaria.Api.Controllers
         ILogger<HospedesController> logger) : ControllerBase
     {
         [HttpGet]
-        [ProducesResponseType(typeof(IReadOnlyList<HospedeResponse>), StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(typeof(ResultadoPaginado<HospedeResponse>), StatusCodes.Status200OK)]
         [ProducesResponseType(typeof(ErroResponse), StatusCodes.Status500InternalServerError, "application/json")]
-        public async Task<ActionResult<IReadOnlyList<HospedeResponse>>> Listar()
+        public async Task<ActionResult<ResultadoPaginado<HospedeResponse>>> Listar([FromQuery] PaginacaoRequest paginacao)
         {
             try
             {
-                return Ok(await service.ListarAsync());
+                return Ok(await service.ListarPaginadoAsync(paginacao));
             }
             catch (NaoEncontradoException erro)
             {

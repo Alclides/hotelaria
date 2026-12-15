@@ -332,3 +332,32 @@ dialog dd {
         min-height: 2.75rem;
     }
 }
+
+.paginacao:not([hidden]),
+.paginacao label {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    color: var(--secundario);
+    font-size: 0.9rem;
+}
+
+.paginacao:not([hidden]) {
+    justify-content: space-between;
+    margin-top: 1rem;
+}
+
+.paginacao select {
+    width: auto;
+}
+
+.paginacao button {
+    min-width: 2.5rem;
+}
+
+.paginacao button[aria-current="page"] {
+    background: var(--verde);
+    border-color: var(--verde);
+    color: white;
+}

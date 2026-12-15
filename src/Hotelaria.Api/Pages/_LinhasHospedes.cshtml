@@ -3,7 +3,7 @@
 {
     <tr data-id="@hospede.Id">
         <td>@hospede.Nome</td>
-        <td>@hospede.Cpf</td>
+        <td>@($"{hospede.Cpf[..3]}.{hospede.Cpf[3..6]}.{hospede.Cpf[6..9]}-{hospede.Cpf[9..]}")</td>
         <td>@hospede.Email</td>
         <td>@hospede.Telefone</td>
         <td class="acoes"><button type="button" data-acao="ver">Ver</button><button type="button" data-acao="editar">Editar</button><button type="button" data-acao="excluir">Excluir</button></td>

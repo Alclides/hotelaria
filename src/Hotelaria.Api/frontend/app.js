@@ -7,7 +7,7 @@ const paineis = {
     hospedes: {
         nome: 'hóspede',
         mensagemVazia: 'Nenhum hóspede cadastrado.',
-        colunas: hospede => [hospede.nome, hospede.cpf, hospede.email, hospede.telefone]
+        colunas: hospede => [hospede.nome, formatarCpf(hospede.cpf), hospede.email, hospede.telefone]
     },
     quartos: {
         nome: 'quarto',
@@ -212,9 +212,18 @@ function preencherOpcoes(campo, registros, texto) {
     }
 }
 
+async function carregarHospedesParaReserva() {
+    const hospedes = [];
+    for (let pagina = 1; ; pagina++) {
+        const resultado = await requisitar(`/api/hospedes?pagina=${pagina}&tamanhoPagina=100`);
+        hospedes.push(...resultado.itens);
+        if (!resultado.temProximaPagina) return hospedes;
+    }
+}
+
 async function carregarOpcoesReserva(painel) {
     const [hospedes, quartos] = await Promise.allSettled([
-        requisitar('/api/hospedes'),
+        carregarHospedesParaReserva(),
         requisitar('/api/quartos')
     ]);
     const campos = painel.formulario.elements;
@@ -234,15 +243,23 @@ async function carregarOpcoesReserva(painel) {
     mostrarMensagem(painel.secao.querySelector('[data-opcoes-status]'), [...new Set(mensagens)].join(' '), true);
 }
 
-async function carregarLista(painel, atualizarOpcoes = false) {
+async function carregarLista(painel, atualizarOpcoes = false, pagina = null) {
     mostrarMensagem(painel.statusLista, 'Carregando…');
     const opcoes = painel === paineis.reservas && atualizarOpcoes ? carregarOpcoesReserva(painel) : undefined;
     try {
         if (painel === paineis.hospedes) {
-            const resposta = await enviarRequisicao(rotaHospedes('ListarHospedes'));
-            const corpo = painel.tabela.querySelector('tbody');
-            corpo.innerHTML = await resposta.text();
-            painel.tabela.hidden = corpo.rows.length === 0;
+            const grid = painel.secao.querySelector('[data-grid]');
+            const tamanho = grid.querySelector('[data-tamanho]');
+            const atual = grid.querySelector('[data-pagina-atual]').dataset.paginaAtual;
+            const parametros = new URLSearchParams({
+                handler: 'ListarHospedes', pagina: pagina ?? atual, tamanhoPagina: tamanho.value
+            });
+            const resposta = await enviarRequisicao(`?${parametros}`);
+            grid.innerHTML = await resposta.text();
+            painel.tabela = grid.querySelector('.tabela');
+            if (pagina !== null) {
+                grid.querySelector('.tabela').focus();
+            }
         } else {
             const [registros] = await Promise.all([requisitar(painel.rota), opcoes]);
             painel.registros = registros;
@@ -302,6 +319,8 @@ async function executar(painel, operacao) {
         return;
     }
     painel.ocupado = true;
+    const tamanho = painel.secao.querySelector('[data-tamanho]');
+    if (tamanho) tamanho.disabled = true;
     mostrarMensagem(painel.status, '');
     try {
         await operacao();
@@ -309,6 +328,10 @@ async function executar(painel, operacao) {
         mostrarMensagem(painel.status, erro.message, true);
     } finally {
         painel.ocupado = false;
+        if (tamanho) {
+            tamanho.disabled = false;
+            tamanho.value = tamanho.querySelector('[selected]').value;
+        }
     }
 }
 
@@ -410,7 +433,17 @@ painelAtual.formulario.addEventListener('submit', evento => {
     evento.preventDefault();
     executar(painelAtual, () => salvar(painelAtual));
 });
+secao.addEventListener('change', evento => {
+    if (evento.target.matches('[data-tamanho]')) {
+        executar(painelAtual, () => carregarLista(painelAtual, false, 1));
+    }
+});
 secao.addEventListener('click', evento => {
+    const destino = evento.target.closest('[data-pagina]');
+    if (destino) {
+        executar(painelAtual, () => carregarLista(painelAtual, false, destino.dataset.pagina));
+        return;
+    }
     const botao = evento.target.closest('button[data-acao]');
     if (botao) {
         executar(painelAtual, () => executarAcao(painelAtual, botao));

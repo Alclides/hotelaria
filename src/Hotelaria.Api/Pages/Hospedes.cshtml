@@ -26,21 +26,8 @@
         <button type="button" data-acao="sair-da-edicao" hidden>Sair da edição</button>
     </form>
     <p data-status role="status" hidden></p>
-    <p data-lista-status role="status" class="@(Model.ErroListaHospedes is null ? null : "erro")" hidden="@(Model.Hospedes.Count > 0)">@(Model.ErroListaHospedes ?? "Nenhum hóspede cadastrado.")</p>
-    <div class="tabela" role="region" aria-labelledby="titulo-hospedes" tabindex="0" hidden="@(Model.Hospedes.Count == 0)">
-        <table aria-labelledby="titulo-hospedes">
-            <thead>
-                <tr>
-                    <th scope="col">Nome</th>
-                    <th scope="col">CPF</th>
-                    <th scope="col">E-mail</th>
-                    <th scope="col">Telefone</th>
-                    <th scope="col">Ações</th>
-                </tr>
-            </thead>
-            <tbody>
-                <partial name="_LinhasHospedes" model="Model.Hospedes" />
-            </tbody>
-        </table>
+    <p data-lista-status role="status" class="@(Model.ErroListaHospedes is null ? null : "erro")" hidden="@(Model.Hospedes.Itens.Count > 0)">@(Model.ErroListaHospedes ?? "Nenhum hóspede cadastrado.")</p>
+    <div data-grid>
+        <partial name="_GridHospedes" model="Model.Hospedes" />
     </div>
 </section>
