@@ -1,0 +1,42 @@
+@model Hotelaria.Core.Common.ResultadoPaginado<Hotelaria.Core.DTOs.HospedeResponse>
+@{
+    var inicio = (Model.PaginaAtual - 1) * Model.TamanhoPagina;
+    var primeira = Math.Max(1, Math.Min(Model.PaginaAtual - 2, Model.TotalPaginas - 4));
+    var ultima = Math.Min(Model.TotalPaginas, primeira + 4);
+}
+    <div class="tabela" role="region" aria-labelledby="titulo-hospedes" tabindex="0" hidden="@(Model.Itens.Count == 0)">
+        <table aria-labelledby="titulo-hospedes">
+            <thead>
+                <tr>
+                    <th scope="col">Nome</th>
+                    <th scope="col">CPF</th>
+                    <th scope="col">E-mail</th>
+                    <th scope="col">Telefone</th>
+                    <th scope="col">Ações</th>
+                </tr>
+            </thead>
+            <tbody>
+                <partial name="_LinhasHospedes" model="Model.Itens" />
+            </tbody>
+        </table>
+    </div>
+<div class="paginacao" data-pagina-atual="@Model.PaginaAtual" hidden="@(Model.TotalRegistros == 0)">
+    <label>Por página
+        <select data-tamanho>
+            @foreach (var tamanho in new[] { 5, 10, 20, 50 })
+            {
+                <option value="@tamanho" selected="@(Model.TamanhoPagina == tamanho)">@tamanho</option>
+            }
+        </select>
+    </label>
+    <span role="status">@(inicio + 1) a @(inicio + Model.Itens.Count) de @Model.TotalRegistros</span>
+    <nav aria-label="Páginas de hóspedes">
+        <button type="button" data-pagina="@(Model.PaginaAtual - 1)" disabled="@(!Model.TemPaginaAnterior)">Anterior</button>
+        @for (var numero = primeira; numero <= ultima; numero++)
+        {
+            <button type="button" data-pagina="@numero" aria-label="Página @numero"
+                    aria-current="@(numero == Model.PaginaAtual ? "page" : null)">@numero</button>
+        }
+        <button type="button" data-pagina="@(Model.PaginaAtual + 1)" disabled="@(!Model.TemProximaPagina)">Próxima</button>
+    </nav>
+</div>

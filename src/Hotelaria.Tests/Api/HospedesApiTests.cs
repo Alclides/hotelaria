@@ -1,3 +1,4 @@
+using Hotelaria.Core.Common;
 using System.Net;
 using Hotelaria.Core.DTOs;
 using Xunit;
@@ -25,7 +26,40 @@ public class HospedesApiTests : ApiTestBase
 
         using var resposta = await Cliente.GetAsync("/api/hospedes");
 
-        Assert.Equal(hospede, Assert.Single(await LerAsync<HospedeResponse[]>(resposta, HttpStatusCode.OK)));
+        var pagina = await LerAsync<ResultadoPaginado<HospedeResponse>>(resposta, HttpStatusCode.OK);
+        Assert.Equal(hospede, Assert.Single(pagina.Itens));
+        Assert.Equal(1, pagina.PaginaAtual);
+        Assert.Equal(20, pagina.TamanhoPagina);
+        Assert.False(pagina.TemPaginaAnterior);
+        Assert.False(pagina.TemProximaPagina);
+    }
+
+    [Fact]
+    public async Task GetLista_PaginaPorNomeEPreservaTotal()
+    {
+        var hospede = await CadastrarHospedeAsync();
+        using var cadastro = await EnviarAsync(HttpMethod.Post, "/api/hospedes",
+            new CriarHospedeRequest("Ana Silva", "98765432100", "ana@example.com", "11900000001"));
+        Assert.Equal(HttpStatusCode.Created, cadastro.StatusCode);
+
+        using var resposta = await Cliente.GetAsync("/api/hospedes?pagina=2&tamanhoPagina=1");
+        var pagina = await LerAsync<ResultadoPaginado<HospedeResponse>>(resposta, HttpStatusCode.OK);
+        Assert.Equal(hospede, Assert.Single(pagina.Itens));
+        Assert.Equal(2, pagina.TotalRegistros);
+        Assert.Equal(2, pagina.TotalPaginas);
+        Assert.True(pagina.TemPaginaAnterior);
+        Assert.False(pagina.TemProximaPagina);
+    }
+
+    [Theory]
+    [InlineData("pagina=0")]
+    [InlineData("pagina=1000001")]
+    [InlineData("tamanhoPagina=0")]
+    [InlineData("tamanhoPagina=101")]
+    public async Task GetLista_RejeitaPaginacaoInvalida(string parametros)
+    {
+        using var resposta = await Cliente.GetAsync("/api/hospedes?" + parametros);
+        Assert.Equal(HttpStatusCode.BadRequest, resposta.StatusCode);
     }
 
     [Fact]

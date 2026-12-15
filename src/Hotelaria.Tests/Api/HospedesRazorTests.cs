@@ -1,3 +1,4 @@
+using Hotelaria.Core.Common;
 using System.Net;
 using System.Net.Http.Json;
 using System.Text.RegularExpressions;
@@ -9,6 +10,34 @@ namespace Hotelaria.Tests.Api;
 
 public class HospedesRazorTests : ApiTestBase
 {
+    [Fact]
+    public async Task Grid_PaginaPorNomeERecuaQuandoUltimaPaginaFicaVazia()
+    {
+        string[] cpfs = ["30120010003", "30120010186", "30120010267", "30120010348", "30120010429", "30120010500"];
+        var ultimo = Guid.Empty;
+        for (var i = 0; i < cpfs.Length; i++)
+        {
+            using var cadastro = await EnviarAsync(HttpMethod.Post, "/api/hospedes",
+                new CriarHospedeRequest($"Pessoa {i}", cpfs[i], $"teste{i}@example.com", "11900000000"));
+            ultimo = (await LerAsync<HospedeResponse>(cadastro, HttpStatusCode.Created)).Id;
+        }
+
+        const string rota = "/hospedes?handler=ListarHospedes&tamanhoPagina=5&pagina=";
+        var primeira = await Cliente.GetStringAsync(rota + 1);
+        Assert.Equal(5, Regex.Matches(primeira, "<tr data-id").Count);
+        Assert.Contains("1 a 5 de 6", primeira);
+        Assert.DoesNotContain("Pessoa 5", primeira);
+
+        var segunda = await Cliente.GetStringAsync(rota + 2);
+        Assert.Single(Regex.Matches(segunda, "<tr data-id"));
+        Assert.Contains("Pessoa 5", segunda);
+        Assert.Contains("6 a 6 de 6", segunda);
+
+        using var exclusao = await Cliente.DeleteAsync($"/api/hospedes/{ultimo}");
+        Assert.Equal(HttpStatusCode.NoContent, exclusao.StatusCode);
+        Assert.Contains("1 a 5 de 5", await Cliente.GetStringAsync(rota + 2));
+    }
+
     [Fact]
     public async Task RotasDeHospedes_RenderizamCadastroELista()
     {
@@ -70,7 +99,7 @@ public class HospedesRazorTests : ApiTestBase
         Assert.Contains("CPF", erro.Mensagem);
 
         using var listaApi = await Cliente.GetAsync("/api/hospedes");
-        var hospede = Assert.Single(await LerAsync<HospedeResponse[]>(listaApi, HttpStatusCode.OK));
+        var hospede = Assert.Single((await LerAsync<ResultadoPaginado<HospedeResponse>>(listaApi, HttpStatusCode.OK)).Itens);
 
         using var edicao = await Cliente.PostAsJsonAsync($"/?handler=AtualizarHospede&id={hospede.Id}",
             new { email = "novo@example.com" });
@@ -81,12 +110,12 @@ public class HospedesRazorTests : ApiTestBase
             await LerAsync<HospedeResponse>(detalhes, HttpStatusCode.OK));
 
         var linhas = await Cliente.GetStringAsync("/?handler=ListarHospedes");
-        Assert.StartsWith("<tr", linhas.TrimStart());
+        Assert.Contains("<td>123.456.789-09</td>", linhas);
         Assert.Contains("&lt;Teste&gt;", linhas);
         Assert.Contains("<td>novo@example.com</td>", linhas);
 
         using var exclusao = await Cliente.PostAsync($"/?handler=ExcluirHospede&id={hospede.Id}", null);
         Assert.Equal(HttpStatusCode.NoContent, exclusao.StatusCode);
-        Assert.Empty((await Cliente.GetStringAsync("/?handler=ListarHospedes")).Trim());
+        Assert.DoesNotContain("<tr data-id", await Cliente.GetStringAsync("/?handler=ListarHospedes"));
     }
 }

@@ -1,3 +1,4 @@
+using Hotelaria.Core.Common;
 using Hotelaria.Core.Interfaces;
 using Hotelaria.Core.Model;
 using Hotelaria.Infrastructure.Persistence;
@@ -12,6 +13,20 @@ namespace Hotelaria.Infrastructure.Repositories
 
         public async Task<IReadOnlyList<Hospede>> ListarAsync() =>
             await db.Hospedes.AsNoTracking().OrderBy(h => h.Nome).ToListAsync();
+
+        public async Task<ResultadoPaginado<Hospede>> ListarPaginadoAsync(PaginacaoRequest paginacao)
+        {
+            var consulta = db.Hospedes.AsNoTracking();
+            var total = await consulta.CountAsync();
+            var itens = await consulta
+                .OrderBy(h => h.Nome)
+                .ThenBy(h => h.Id)
+                .Skip((paginacao.Pagina - 1) * paginacao.TamanhoPagina)
+                .Take(paginacao.TamanhoPagina)
+                .ToListAsync();
+
+            return new(itens, paginacao.Pagina, paginacao.TamanhoPagina, total);
+        }
 
         public Task<bool> ExisteCpfAsync(string cpf) =>
             db.Hospedes.AnyAsync(h => h.Cpf == cpf);
