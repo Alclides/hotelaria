@@ -45,6 +45,32 @@ public class ReservasApiTests : ApiTestBase
     }
 
     [Fact]
+    public async Task GetLista_BuscaPorHospedeQuartoOuSituacao()
+    {
+        var reserva = await CadastrarReservaAsync();
+        using var cadastroHospede = await EnviarAsync(HttpMethod.Post, "/api/hospedes",
+            new CriarHospedeRequest("Ana Silva", "98765432100", "ana@example.com", "11900000001"));
+        var ana = await LerAsync<HospedeResponse>(cadastroHospede, HttpStatusCode.Created);
+        using var cadastroQuarto = await EnviarAsync(HttpMethod.Post, "/api/quartos",
+            new CriarQuartoRequest(102, TipoQuarto.Solteiro, 1, 150m));
+        var quarto = await LerAsync<QuartoResponse>(cadastroQuarto, HttpStatusCode.Created);
+        using var cadastroReserva = await EnviarAsync(HttpMethod.Post, "/api/reservas",
+            new CriarReservaRequest(ana.Id, quarto.Id, reserva.DataEntrada, reserva.DataSaida, 1));
+        await LerAsync<ReservaResponse>(cadastroReserva, HttpStatusCode.Created);
+
+        using var checkIn = await EnviarAsync(HttpMethod.Patch, $"/api/reservas/{reserva.Id}/check-in");
+        var emAndamento = await LerAsync<ReservaResponse>(checkIn, HttpStatusCode.OK);
+
+        foreach (var termo in new[] { "TESTE", "101", "Em andamento" })
+        {
+            using var resposta = await Cliente.GetAsync("/api/reservas?tamanhoPagina=1&busca=" + Uri.EscapeDataString(termo));
+            var pagina = await LerAsync<ResultadoPaginado<ReservaResponse>>(resposta, HttpStatusCode.OK);
+            Assert.Equal(emAndamento, Assert.Single(pagina.Itens));
+            Assert.Equal(1, pagina.TotalRegistros);
+        }
+    }
+
+    [Fact]
     public async Task GetPorId_RetornaReservaCadastrada()
     {
         var reserva = await CadastrarReservaAsync();

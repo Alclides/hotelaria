@@ -357,7 +357,7 @@ public class ReservaServiceTests
             return Task.CompletedTask;
         }
 
-        public Task<ResultadoPaginado<Reserva>> ListarPaginadoAsync(PaginacaoRequest paginacao) =>
+        public Task<ResultadoPaginado<Reserva>> ListarPaginadoAsync(PaginacaoRequest paginacao, string? busca = null) =>
             throw new NotSupportedException();
 
         public Task<IReadOnlyList<Reserva>> ListarAsync() =>
@@ -370,7 +370,7 @@ public class ReservaServiceTests
         public Task<Hospede?> ObterPorIdAsync(Guid id) =>
             Task.FromResult<Hospede?>(hospede.Id == id ? hospede : null);
 
-        public Task<ResultadoPaginado<Hospede>> ListarPaginadoAsync(PaginacaoRequest paginacao) =>
+        public Task<ResultadoPaginado<Hospede>> ListarPaginadoAsync(PaginacaoRequest paginacao, string? busca = null) =>
             throw new NotSupportedException();
 
         public Task<IReadOnlyList<Hospede>> ListarAsync() => throw new NotSupportedException();
@@ -385,7 +385,7 @@ public class ReservaServiceTests
         public Task<Quarto?> ObterPorIdAsync(Guid id) =>
             Task.FromResult<Quarto?>(quarto.Id == id ? quarto : null);
 
-        public Task<ResultadoPaginado<Quarto>> ListarPaginadoAsync(PaginacaoRequest paginacao) =>
+        public Task<ResultadoPaginado<Quarto>> ListarPaginadoAsync(PaginacaoRequest paginacao, string? busca = null) =>
             throw new NotSupportedException();
 
         public Task<IReadOnlyList<Quarto>> ListarAsync() => throw new NotSupportedException();

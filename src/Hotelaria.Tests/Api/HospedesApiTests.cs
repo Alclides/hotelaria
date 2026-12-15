@@ -51,6 +51,42 @@ public class HospedesApiTests : ApiTestBase
         Assert.False(pagina.TemProximaPagina);
     }
 
+    [Fact]
+    public async Task GetLista_FiltraAntesDeContarEPaginar()
+    {
+        await CadastrarHospedeAsync();
+        using var cadastroPrimeira = await EnviarAsync(HttpMethod.Post, "/api/hospedes",
+            new CriarHospedeRequest("Ana Silva", "98765432100", "ana@example.com", "11900000001"));
+        Assert.Equal(HttpStatusCode.Created, cadastroPrimeira.StatusCode);
+        using var cadastroSegunda = await EnviarAsync(HttpMethod.Post, "/api/hospedes",
+            new CriarHospedeRequest("Beatriz Silva", "30120010003", "beatriz@example.com", "11900000002"));
+        var beatriz = await LerAsync<HospedeResponse>(cadastroSegunda, HttpStatusCode.Created);
+
+        using var resposta = await Cliente.GetAsync("/api/hospedes?busca=%20SILVA%20&pagina=2&tamanhoPagina=1");
+        var pagina = await LerAsync<ResultadoPaginado<HospedeResponse>>(resposta, HttpStatusCode.OK);
+        Assert.Equal(beatriz, Assert.Single(pagina.Itens));
+        Assert.Equal(2, pagina.TotalRegistros);
+        Assert.Equal(2, pagina.TotalPaginas);
+    }
+
+    [Fact]
+    public async Task GetLista_BuscaPorCpfFormatadoOuTrechoDeEmail()
+    {
+        var hospede = await CadastrarHospedeAsync();
+
+        foreach (var termo in new[] { "123.456.789-09", "teste@ex" })
+        {
+            using var resposta = await Cliente.GetAsync("/api/hospedes?busca=" + Uri.EscapeDataString(termo));
+            var pagina = await LerAsync<ResultadoPaginado<HospedeResponse>>(resposta, HttpStatusCode.OK);
+            Assert.Equal(hospede, Assert.Single(pagina.Itens));
+        }
+
+        using var semCorrespondencia = await Cliente.GetAsync("/api/hospedes?busca=%25");
+        var vazia = await LerAsync<ResultadoPaginado<HospedeResponse>>(semCorrespondencia, HttpStatusCode.OK);
+        Assert.Empty(vazia.Itens);
+        Assert.Equal(0, vazia.TotalRegistros);
+    }
+
     [Theory]
     [InlineData("pagina=0")]
     [InlineData("pagina=1000001")]

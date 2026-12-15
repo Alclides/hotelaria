@@ -16,11 +16,12 @@ namespace Hotelaria.Api.Controllers
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
         [ProducesResponseType(typeof(ResultadoPaginado<QuartoResponse>), StatusCodes.Status200OK)]
         [ProducesResponseType(typeof(ErroResponse), StatusCodes.Status500InternalServerError, "application/json")]
-        public async Task<ActionResult<ResultadoPaginado<QuartoResponse>>> Listar([FromQuery] PaginacaoRequest paginacao)
+        public async Task<ActionResult<ResultadoPaginado<QuartoResponse>>> Listar(
+            [FromQuery] PaginacaoRequest paginacao, [FromQuery] string? busca = null)
         {
             try
             {
-                return Ok(await service.ListarPaginadoAsync(paginacao));
+                return Ok(await service.ListarPaginadoAsync(paginacao, busca));
             }
             catch (NaoEncontradoException erro)
             {

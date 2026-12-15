@@ -1,6 +1,7 @@
 using Hotelaria.Core.Interfaces;
 using Hotelaria.Core.Model;
 using Hotelaria.Core.Common;
+using Hotelaria.Core.Enums;
 using Hotelaria.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
 
@@ -14,9 +15,21 @@ namespace Hotelaria.Infrastructure.Repositories
         public async Task<IReadOnlyList<Quarto>> ListarAsync() =>
             await db.Quartos.AsNoTracking().OrderBy(q => q.Numero).ToListAsync();
 
-        public async Task<ResultadoPaginado<Quarto>> ListarPaginadoAsync(PaginacaoRequest paginacao)
+        public async Task<ResultadoPaginado<Quarto>> ListarPaginadoAsync(PaginacaoRequest paginacao, string? busca = null)
         {
             var consulta = db.Quartos.AsNoTracking();
+            var termo = busca?.Trim();
+            if (!string.IsNullOrEmpty(termo))
+            {
+                var temNumero = int.TryParse(termo, out var numero);
+                var termoTipo = termo.Replace("í", "i", StringComparison.OrdinalIgnoreCase);
+                var tipos = Enum.GetValues<TipoQuarto>()
+                    .Where(tipo => tipo.ToString().Contains(termoTipo, StringComparison.OrdinalIgnoreCase))
+                    .ToArray();
+
+                consulta = consulta.Where(q => (temNumero && q.Numero == numero) || tipos.Contains(q.Tipo));
+            }
+
             var total = await consulta.CountAsync();
             var itens = await consulta
                 .OrderBy(q => q.Numero)

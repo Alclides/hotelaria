@@ -6,7 +6,6 @@ const erroCpf = document.getElementById('erro-cpf');
 const paineis = {
     hospedes: {
         nome: 'hóspede',
-        mensagemVazia: 'Nenhum hóspede cadastrado.',
         colunas: hospede => [hospede.nome, formatarCpf(hospede.cpf), hospede.email, hospede.telefone]
     },
     quartos: {
@@ -285,25 +284,22 @@ async function carregarLista(painel, atualizarOpcoes = false, pagina = null) {
     mostrarMensagem(painel.statusLista, 'Carregando…');
     const opcoes = painel === paineis.reservas && atualizarOpcoes ? carregarOpcoesReserva(painel) : undefined;
     try {
+        const controles = painel.secao.querySelector('[data-pagina-atual]');
+        const parametros = new URLSearchParams({
+            pagina: pagina ?? controles.dataset.paginaAtual,
+            tamanhoPagina: controles.querySelector('[data-tamanho]').value
+        });
+        if (painel.busca) {
+            parametros.set('busca', painel.busca);
+        }
+
         if (painel === paineis.hospedes) {
             const grid = painel.secao.querySelector('[data-grid]');
-            const tamanho = grid.querySelector('[data-tamanho]');
-            const atual = grid.querySelector('[data-pagina-atual]').dataset.paginaAtual;
-            const parametros = new URLSearchParams({
-                handler: 'ListarHospedes', pagina: pagina ?? atual, tamanhoPagina: tamanho.value
-            });
+            parametros.set('handler', 'ListarHospedes');
             const resposta = await enviarRequisicao(`?${parametros}`);
             grid.innerHTML = await resposta.text();
             painel.tabela = grid.querySelector('.tabela');
-            if (pagina !== null) {
-                grid.querySelector('.tabela').focus();
-            }
         } else {
-            const controles = painel.secao.querySelector('[data-pagina-atual]');
-            const parametros = new URLSearchParams({
-                pagina: pagina ?? controles.dataset.paginaAtual,
-                tamanhoPagina: controles.querySelector('[data-tamanho]').value
-            });
             let [resultado] = await Promise.all([requisitar(`${painel.rota}?${parametros}`), opcoes]);
             // A exclusão do último item pode remover a página atual.
             const ultima = Math.max(1, resultado.totalPaginas);
@@ -313,9 +309,9 @@ async function carregarLista(painel, atualizarOpcoes = false, pagina = null) {
             }
             renderizarLista(painel, resultado.itens);
             renderizarPaginacao(controles, resultado);
-            if (pagina !== null) {
-                painel.tabela.focus();
-            }
+        }
+        if (pagina !== null) {
+            painel.tabela.focus();
         }
         mostrarMensagem(painel.statusLista, painel.tabela.hidden ? painel.mensagemVazia : '');
     } catch (erro) {
@@ -480,6 +476,12 @@ painelAtual.formulario = secao.querySelector('form');
 painelAtual.status = secao.querySelector('[data-status]');
 painelAtual.statusLista = secao.querySelector('[data-lista-status]');
 painelAtual.tabela = secao.querySelector('.tabela');
+painelAtual.busca = secao.querySelector('[name="busca"]').defaultValue;
+if (painelAtual === paineis.hospedes) {
+    painelAtual.mensagemVazia = secao.querySelector('[data-grid]').dataset.mensagemVazia;
+} else if (painelAtual.busca) {
+    painelAtual.mensagemVazia = 'Nenhum resultado para esta busca.';
+}
 
 painelAtual.formulario.addEventListener('submit', evento => {
     evento.preventDefault();

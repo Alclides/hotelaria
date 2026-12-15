@@ -1,0 +1,15 @@
+@model string
+@{
+    var pagina = ViewContext.RouteData.Values["page"] as string;
+    var busca = Context.Request.Query["busca"].FirstOrDefault()?.Trim();
+}
+<form method="get" asp-page="@pagina" class="busca-lista" role="search" aria-label="Busca na lista">
+    <label>@Model
+        <input type="search" name="busca" value="@busca">
+    </label>
+    <button type="submit">Buscar</button>
+    @if (!string.IsNullOrEmpty(busca))
+    {
+        <a asp-page="@pagina">Limpar busca</a>
+    }
+</form>

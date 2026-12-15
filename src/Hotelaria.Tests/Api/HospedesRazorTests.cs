@@ -39,6 +39,21 @@ public class HospedesRazorTests : ApiTestBase
     }
 
     [Fact]
+    public async Task Grid_PreservaBuscaAoRecuarParaPaginaValida()
+    {
+        await CadastrarHospedeAsync();
+        using var cadastro = await EnviarAsync(HttpMethod.Post, "/api/hospedes",
+            new CriarHospedeRequest("Ana Silva", "98765432100", "ana@example.com", "11900000001"));
+        var ana = await LerAsync<HospedeResponse>(cadastro, HttpStatusCode.Created);
+
+        var html = await Cliente.GetStringAsync("/hospedes?handler=ListarHospedes&busca=Silva&pagina=2&tamanhoPagina=5");
+
+        Assert.Single(Regex.Matches(html, "<tr data-id"));
+        Assert.Contains($"<tr data-id=\"{ana.Id}\">", html);
+        Assert.Contains("1 a 1 de 1", html);
+    }
+
+    [Fact]
     public async Task RotasDeHospedes_RenderizamCadastroELista()
     {
         var hospede = await CadastrarHospedeAsync();
@@ -68,7 +83,7 @@ public class HospedesRazorTests : ApiTestBase
     [InlineData("reservas")]
     public async Task Pagina_RenderizaApenasSuaSecaoEDestacaLinkAtual(string secao)
     {
-        var html = await Cliente.GetStringAsync($"/{secao}");
+        var html = await Cliente.GetStringAsync($"/{secao}?busca=Teste");
         Assert.Equal(secao, Assert.Single(Regex.Matches(html, "<section id=\"([^\"]+)\"")).Groups[1].Value);
         Assert.Equal(secao, Assert.Single(Regex.Matches(html, "href=\"/([^\"]+)\" aria-current=\"page\"")).Groups[1].Value);
 
@@ -76,6 +91,8 @@ public class HospedesRazorTests : ApiTestBase
             Assert.Contains($"href=\"/{destino}\"", html);
 
         Assert.Contains("<dialog", html);
+        Assert.Contains("name=\"busca\" value=\"Teste\"", html);
+        Assert.Contains("Limpar busca", html);
     }
 
     [Fact]

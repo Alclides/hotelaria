@@ -10,7 +10,7 @@ namespace Hotelaria.Core.Interfaces
     {
         Task<Quarto?> ObterPorIdAsync(Guid id);
         Task<IReadOnlyList<Quarto>> ListarAsync();
-        Task<ResultadoPaginado<Quarto>> ListarPaginadoAsync(PaginacaoRequest paginacao);
+        Task<ResultadoPaginado<Quarto>> ListarPaginadoAsync(PaginacaoRequest paginacao, string? busca = null);
         Task<bool> ExisteNumeroAsync(int numero);
 
         Task AdicionarAsync(Quarto quarto);

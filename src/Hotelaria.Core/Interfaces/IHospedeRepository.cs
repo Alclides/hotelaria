@@ -10,7 +10,7 @@ namespace Hotelaria.Core.Interfaces
     {
         Task<Hospede?> ObterPorIdAsync(Guid id);
         Task<IReadOnlyList<Hospede>> ListarAsync();
-        Task<ResultadoPaginado<Hospede>> ListarPaginadoAsync(PaginacaoRequest paginacao);
+        Task<ResultadoPaginado<Hospede>> ListarPaginadoAsync(PaginacaoRequest paginacao, string? busca = null);
         Task<bool> ExisteCpfAsync(string cpf);
 
 

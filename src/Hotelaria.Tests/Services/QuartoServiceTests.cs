@@ -200,7 +200,7 @@ public class QuartoServiceTests
         public Task<Quarto?> ObterPorIdAsync(Guid id) =>
             Task.FromResult(Existente?.Id == id ? Existente : null);
 
-        public Task<ResultadoPaginado<Quarto>> ListarPaginadoAsync(PaginacaoRequest paginacao) =>
+        public Task<ResultadoPaginado<Quarto>> ListarPaginadoAsync(PaginacaoRequest paginacao, string? busca = null) =>
             throw new NotSupportedException();
 
         public Task<IReadOnlyList<Quarto>> ListarAsync() =>
