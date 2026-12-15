@@ -2,6 +2,7 @@
 @model Hotelaria.Api.Pages.HospedesModel
 @{
     ViewData["Titulo"] = "Hóspedes";
+    var mensagemVazia = Model.Busca.Length > 0 ? "Nenhum hóspede encontrado." : "Nenhum hóspede cadastrado.";
 }
 
 <section id="hospedes" aria-labelledby="titulo-hospedes">
@@ -26,8 +27,9 @@
         <button type="button" data-acao="sair-da-edicao" hidden>Sair da edição</button>
     </form>
     <p data-status role="status" hidden></p>
-    <p data-lista-status role="status" class="@(Model.ErroListaHospedes is null ? null : "erro")" hidden="@(Model.Hospedes.Itens.Count > 0)">@(Model.ErroListaHospedes ?? "Nenhum hóspede cadastrado.")</p>
-    <div data-grid>
+    <partial name="_BuscaLista" model="@("Nome, CPF ou e-mail")" />
+    <p data-lista-status role="status" class="@(Model.ErroListaHospedes is null ? null : "erro")" hidden="@(Model.Hospedes.Itens.Count > 0)">@(Model.ErroListaHospedes ?? mensagemVazia)</p>
+    <div data-grid data-mensagem-vazia="@mensagemVazia">
         <partial name="_GridHospedes" model="Model.Hospedes" />
     </div>
 </section>

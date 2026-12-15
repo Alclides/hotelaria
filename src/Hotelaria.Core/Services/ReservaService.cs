@@ -84,9 +84,9 @@ namespace Hotelaria.Core.Services
             }
         }
 
-        public async Task<ResultadoPaginado<ReservaResponse>> ListarPaginadoAsync(PaginacaoRequest paginacao)
+        public async Task<ResultadoPaginado<ReservaResponse>> ListarPaginadoAsync(PaginacaoRequest paginacao, string? busca = null)
         {
-            var pagina = await reservas.ListarPaginadoAsync(paginacao);
+            var pagina = await reservas.ListarPaginadoAsync(paginacao, busca);
             return new(pagina.Itens.Select(ReservaResponse.De).ToList(),
                 pagina.PaginaAtual, pagina.TamanhoPagina, pagina.TotalRegistros);
         }

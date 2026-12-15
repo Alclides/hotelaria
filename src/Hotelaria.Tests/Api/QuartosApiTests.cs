@@ -41,6 +41,28 @@ public class QuartosApiTests : ApiTestBase
     }
 
     [Fact]
+    public async Task GetLista_BuscaPorNumeroOuTipoAntesDePaginar()
+    {
+        var solteiro = await CadastrarQuartoAsync();
+        using var cadastro201 = await EnviarAsync(HttpMethod.Post, "/api/quartos",
+            new CriarQuartoRequest(201, TipoQuarto.Suite, 2, 200m));
+        Assert.Equal(HttpStatusCode.Created, cadastro201.StatusCode);
+        using var cadastro202 = await EnviarAsync(HttpMethod.Post, "/api/quartos",
+            new CriarQuartoRequest(202, TipoQuarto.Suite, 2, 250m));
+        var suite = await LerAsync<QuartoResponse>(cadastro202, HttpStatusCode.Created);
+
+        using var porTipo = await Cliente.GetAsync("/api/quartos?busca=SU%C3%8DTE&pagina=2&tamanhoPagina=1");
+        var paginaPorTipo = await LerAsync<ResultadoPaginado<QuartoResponse>>(porTipo, HttpStatusCode.OK);
+        Assert.Equal(suite, Assert.Single(paginaPorTipo.Itens));
+        Assert.Equal(2, paginaPorTipo.TotalRegistros);
+
+        using var porNumero = await Cliente.GetAsync("/api/quartos?busca=101");
+        var paginaPorNumero = await LerAsync<ResultadoPaginado<QuartoResponse>>(porNumero, HttpStatusCode.OK);
+        Assert.Equal(solteiro, Assert.Single(paginaPorNumero.Itens));
+        Assert.Equal(1, paginaPorNumero.TotalRegistros);
+    }
+
+    [Fact]
     public async Task GetPorId_RetornaQuartoCadastrado()
     {
         var quarto = await CadastrarQuartoAsync();

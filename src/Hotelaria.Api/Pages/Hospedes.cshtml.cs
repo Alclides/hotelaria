@@ -13,12 +13,14 @@ public class HospedesModel(IHospedeService hospedes, ILogger<HospedesModel> logg
 
     public ResultadoPaginado<HospedeResponse> Hospedes { get; private set; } = new([], 1, 20, 0);
     public string? ErroListaHospedes { get; private set; }
+    public string Busca { get; private set; } = string.Empty;
 
-    public async Task OnGetAsync()
+    public async Task OnGetAsync([FromQuery] string? busca)
     {
+        Busca = busca?.Trim() ?? string.Empty;
         try
         {
-            Hospedes = await hospedes.ListarPaginadoAsync(new());
+            Hospedes = await hospedes.ListarPaginadoAsync(new(), Busca);
         }
         catch (Exception erro)
         {
@@ -27,10 +29,10 @@ public class HospedesModel(IHospedeService hospedes, ILogger<HospedesModel> logg
         }
     }
 
-    public Task<IActionResult> OnGetListarHospedesAsync([FromQuery] PaginacaoRequest paginacao) =>
+    public Task<IActionResult> OnGetListarHospedesAsync([FromQuery] PaginacaoRequest paginacao, [FromQuery] string? busca) =>
         ExecutarAsync(async () =>
         {
-            var resultado = await hospedes.ListarPaginadoAsync(paginacao);
+            var resultado = await hospedes.ListarPaginadoAsync(paginacao, busca);
             // A exclusão do último item pode remover a página atual.
             var ultima = Math.Max(1, resultado.TotalPaginas);
             if (resultado.PaginaAtual > ultima)
@@ -38,7 +40,7 @@ public class HospedesModel(IHospedeService hospedes, ILogger<HospedesModel> logg
                 {
                     Pagina = ultima,
                     TamanhoPagina = resultado.TamanhoPagina
-                });
+                }, busca);
 
             return Partial("_GridHospedes", resultado);
         }, FalhaLista);

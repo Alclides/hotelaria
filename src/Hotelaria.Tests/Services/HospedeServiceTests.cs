@@ -174,7 +174,7 @@ public class HospedeServiceTests
         public Task<Hospede?> ObterPorIdAsync(Guid id) =>
             Task.FromResult(Existente?.Id == id ? Existente : null);
 
-        public Task<ResultadoPaginado<Hospede>> ListarPaginadoAsync(PaginacaoRequest paginacao) =>
+        public Task<ResultadoPaginado<Hospede>> ListarPaginadoAsync(PaginacaoRequest paginacao, string? busca = null) =>
             throw new NotSupportedException();
 
         public Task<IReadOnlyList<Hospede>> ListarAsync() =>

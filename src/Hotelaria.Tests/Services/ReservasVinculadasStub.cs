@@ -15,7 +15,7 @@ internal sealed class ReservasVinculadasStub : IReservaRepository
         Task.FromResult<IReadOnlyList<Reserva>>(Reserva is { } reserva && reserva.QuartoId == id ? [reserva] : []);
 
     public Task<Reserva?> ObterPorIdAsync(Guid id) => throw new NotSupportedException();
-    public Task<ResultadoPaginado<Reserva>> ListarPaginadoAsync(PaginacaoRequest paginacao) =>
+    public Task<ResultadoPaginado<Reserva>> ListarPaginadoAsync(PaginacaoRequest paginacao, string? busca = null) =>
         throw new NotSupportedException();
 
     public Task<IReadOnlyList<Reserva>> ListarAsync() => throw new NotSupportedException();
