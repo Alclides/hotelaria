@@ -166,11 +166,11 @@ function adicionarBotao(celula, rotulo, acao) {
     celula.append(botao);
 }
 
-function renderizarLista(painel) {
+function renderizarLista(painel, registros) {
     const corpo = painel.tabela.querySelector('tbody');
     corpo.replaceChildren();
 
-    for (const registro of painel.registros) {
+    for (const registro of registros) {
         const linha = corpo.insertRow();
         linha.dataset.id = registro.id;
         for (const valor of painel.colunas(registro)) {
@@ -198,7 +198,45 @@ function renderizarLista(painel) {
         }
     }
 
-    painel.tabela.hidden = painel.registros.length === 0;
+    painel.tabela.hidden = registros.length === 0;
+}
+
+function criarBotaoPagina(numero, rotulo, desativado = false) {
+    const botao = document.createElement('button');
+    botao.type = 'button';
+    botao.dataset.pagina = numero;
+    botao.textContent = rotulo;
+    botao.disabled = desativado;
+    return botao;
+}
+
+function renderizarPaginacao(controles, resultado) {
+    const { paginaAtual, tamanhoPagina, totalRegistros, totalPaginas,
+        temPaginaAnterior, temProximaPagina, itens } = resultado;
+    controles.dataset.paginaAtual = paginaAtual;
+    controles.hidden = totalRegistros === 0;
+    for (const opcao of controles.querySelector('[data-tamanho]').options) {
+        opcao.defaultSelected = Number(opcao.value) === tamanhoPagina;
+    }
+
+    const inicio = (paginaAtual - 1) * tamanhoPagina;
+    controles.querySelector('[data-faixa]').textContent = totalRegistros
+        ? `${inicio + 1} a ${inicio + itens.length} de ${totalRegistros}`
+        : '';
+
+    const navegacao = controles.querySelector('nav');
+    navegacao.replaceChildren(criarBotaoPagina(paginaAtual - 1, 'Anterior', !temPaginaAnterior));
+    const primeira = Math.max(1, Math.min(paginaAtual - 2, totalPaginas - 4));
+    const ultima = Math.min(totalPaginas, primeira + 4);
+    for (let numero = primeira; numero <= ultima; numero++) {
+        const botao = criarBotaoPagina(numero, numero);
+        botao.setAttribute('aria-label', `Página ${numero}`);
+        if (numero === paginaAtual) {
+            botao.setAttribute('aria-current', 'page');
+        }
+        navegacao.append(botao);
+    }
+    navegacao.append(criarBotaoPagina(paginaAtual + 1, 'Próxima', !temProximaPagina));
 }
 
 function preencherOpcoes(campo, registros, texto) {
@@ -212,19 +250,19 @@ function preencherOpcoes(campo, registros, texto) {
     }
 }
 
-async function carregarHospedesParaReserva() {
-    const hospedes = [];
+async function carregarTodasAsPaginas(rota) {
+    const registros = [];
     for (let pagina = 1; ; pagina++) {
-        const resultado = await requisitar(`/api/hospedes?pagina=${pagina}&tamanhoPagina=100`);
-        hospedes.push(...resultado.itens);
-        if (!resultado.temProximaPagina) return hospedes;
+        const resultado = await requisitar(`${rota}?pagina=${pagina}&tamanhoPagina=100`);
+        registros.push(...resultado.itens);
+        if (!resultado.temProximaPagina) return registros;
     }
 }
 
 async function carregarOpcoesReserva(painel) {
     const [hospedes, quartos] = await Promise.allSettled([
-        carregarHospedesParaReserva(),
-        requisitar('/api/quartos')
+        carregarTodasAsPaginas('/api/hospedes'),
+        carregarTodasAsPaginas('/api/quartos')
     ]);
     const campos = painel.formulario.elements;
     if (hospedes.status === 'fulfilled') {
@@ -261,9 +299,23 @@ async function carregarLista(painel, atualizarOpcoes = false, pagina = null) {
                 grid.querySelector('.tabela').focus();
             }
         } else {
-            const [registros] = await Promise.all([requisitar(painel.rota), opcoes]);
-            painel.registros = registros;
-            renderizarLista(painel);
+            const controles = painel.secao.querySelector('[data-pagina-atual]');
+            const parametros = new URLSearchParams({
+                pagina: pagina ?? controles.dataset.paginaAtual,
+                tamanhoPagina: controles.querySelector('[data-tamanho]').value
+            });
+            let [resultado] = await Promise.all([requisitar(`${painel.rota}?${parametros}`), opcoes]);
+            // A exclusão do último item pode remover a página atual.
+            const ultima = Math.max(1, resultado.totalPaginas);
+            if (resultado.paginaAtual > ultima) {
+                parametros.set('pagina', ultima);
+                resultado = await requisitar(`${painel.rota}?${parametros}`);
+            }
+            renderizarLista(painel, resultado.itens);
+            renderizarPaginacao(controles, resultado);
+            if (pagina !== null) {
+                painel.tabela.focus();
+            }
         }
         mostrarMensagem(painel.statusLista, painel.tabela.hidden ? painel.mensagemVazia : '');
     } catch (erro) {

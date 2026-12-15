@@ -1,6 +1,7 @@
 using System.Net;
 using System.Text;
 using System.Text.Json;
+using Hotelaria.Core.Common;
 using Hotelaria.Core.DTOs;
 using Microsoft.EntityFrameworkCore;
 using Xunit;
@@ -109,7 +110,8 @@ public class ErrosApiTests : ApiTestBase
         Assert.Equal("O quarto já está reservado neste período.", mensagem);
 
         using var consulta = await Cliente.GetAsync("/api/reservas");
-        Assert.Equal(reserva, Assert.Single(await LerAsync<ReservaResponse[]>(consulta, HttpStatusCode.OK)));
+        var pagina = await LerAsync<ResultadoPaginado<ReservaResponse>>(consulta, HttpStatusCode.OK);
+        Assert.Equal(reserva, Assert.Single(pagina.Itens));
     }
 
     [Fact]

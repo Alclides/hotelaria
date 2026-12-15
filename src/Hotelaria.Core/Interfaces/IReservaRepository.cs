@@ -2,6 +2,7 @@
 using System;
 using System.Collections.Generic;
 using System.Text;
+using Hotelaria.Core.Common;
 
 namespace Hotelaria.Core.Interfaces
 {
@@ -9,6 +10,7 @@ namespace Hotelaria.Core.Interfaces
     {
         Task<Reserva?> ObterPorIdAsync(Guid id);
         Task<IReadOnlyList<Reserva>> ListarAsync();
+        Task<ResultadoPaginado<Reserva>> ListarPaginadoAsync(PaginacaoRequest paginacao);
         Task<IReadOnlyList<Reserva>> ListarPorQuartoAsync(Guid quartoId);
         Task<IReadOnlyList<Reserva>> ListarPorHospedeAsync(Guid hospedeId);
 

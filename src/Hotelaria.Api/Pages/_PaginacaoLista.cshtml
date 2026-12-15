@@ -1,0 +1,13 @@
+@model string
+<div class="paginacao" data-pagina-atual="1" hidden>
+    <label>Por página
+        <select data-tamanho>
+            <option value="5">5</option>
+            <option value="10">10</option>
+            <option value="20" selected>20</option>
+            <option value="50">50</option>
+        </select>
+    </label>
+    <span data-faixa role="status"></span>
+    <nav aria-label="@Model"></nav>
+</div>

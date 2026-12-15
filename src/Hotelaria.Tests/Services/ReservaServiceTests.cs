@@ -357,6 +357,9 @@ public class ReservaServiceTests
             return Task.CompletedTask;
         }
 
+        public Task<ResultadoPaginado<Reserva>> ListarPaginadoAsync(PaginacaoRequest paginacao) =>
+            throw new NotSupportedException();
+
         public Task<IReadOnlyList<Reserva>> ListarAsync() =>
             Task.FromResult<IReadOnlyList<Reserva>>(Existente is { } reserva ? [reserva] : []);
         public Task<IReadOnlyList<Reserva>> ListarPorHospedeAsync(Guid hospedeId) => throw new NotSupportedException();
@@ -381,6 +384,9 @@ public class ReservaServiceTests
     {
         public Task<Quarto?> ObterPorIdAsync(Guid id) =>
             Task.FromResult<Quarto?>(quarto.Id == id ? quarto : null);
+
+        public Task<ResultadoPaginado<Quarto>> ListarPaginadoAsync(PaginacaoRequest paginacao) =>
+            throw new NotSupportedException();
 
         public Task<IReadOnlyList<Quarto>> ListarAsync() => throw new NotSupportedException();
         public Task<bool> ExisteNumeroAsync(int numero) => throw new NotSupportedException();

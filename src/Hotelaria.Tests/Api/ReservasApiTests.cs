@@ -1,5 +1,6 @@
 using System.Net;
 using Hotelaria.Core.DTOs;
+using Hotelaria.Core.Common;
 using Hotelaria.Core.Enums;
 using Xunit;
 
@@ -23,13 +24,24 @@ public class ReservasApiTests : ApiTestBase
     }
 
     [Fact]
-    public async Task GetLista_RetornaReservaCadastrada()
+    public async Task GetLista_PaginaPorDataDeEntradaEPreservaTotal()
     {
         var reserva = await CadastrarReservaAsync();
+        var pedido = new CriarReservaRequest(reserva.HospedeId, reserva.QuartoId,
+            reserva.DataEntrada.AddDays(-2), reserva.DataEntrada, 1);
+        using var cadastro = await EnviarAsync(HttpMethod.Post, "/api/reservas", pedido);
+        Assert.Equal(HttpStatusCode.Created, cadastro.StatusCode);
 
-        using var resposta = await Cliente.GetAsync("/api/reservas");
+        using var resposta = await Cliente.GetAsync("/api/reservas?pagina=2&tamanhoPagina=1");
 
-        Assert.Equal(reserva, Assert.Single(await LerAsync<ReservaResponse[]>(resposta, HttpStatusCode.OK)));
+        var pagina = await LerAsync<ResultadoPaginado<ReservaResponse>>(resposta, HttpStatusCode.OK);
+        Assert.Equal(reserva, Assert.Single(pagina.Itens));
+        Assert.Equal(2, pagina.PaginaAtual);
+        Assert.Equal(1, pagina.TamanhoPagina);
+        Assert.Equal(2, pagina.TotalRegistros);
+        Assert.Equal(2, pagina.TotalPaginas);
+        Assert.True(pagina.TemPaginaAnterior);
+        Assert.False(pagina.TemProximaPagina);
     }
 
     [Fact]
