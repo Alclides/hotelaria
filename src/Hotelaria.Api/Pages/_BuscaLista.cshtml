@@ -7,9 +7,11 @@
     <label>@Model
         <input type="search" name="busca" value="@busca">
     </label>
-    <button type="submit">Buscar</button>
-    @if (!string.IsNullOrEmpty(busca))
-    {
-        <a asp-page="@pagina">Limpar busca</a>
-    }
+    <div class="busca-acoes">
+        <button type="submit">Buscar</button>
+        @if (!string.IsNullOrEmpty(busca))
+        {
+            <a asp-page="@pagina" class="limpar-busca"><span aria-hidden="true">×</span> Limpar busca</a>
+        }
+    </div>
 </form>
