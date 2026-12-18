@@ -198,6 +198,31 @@ function renderizarLista(painel, registros) {
     }
 
     painel.tabela.hidden = registros.length === 0;
+    if (painel === paineis.reservas) {
+        painel.exportarCsv.disabled = painel.tabela.hidden;
+    }
+}
+
+function formatarCampoCsv(texto) {
+    // A aspa inicial impede que planilhas interpretem campos de texto como fórmulas.
+    const valor = /^\s*[=+@-]|^[\t\r\n]/.test(texto) ? `'${texto}` : texto;
+    return `"${valor.replaceAll('"', '""')}"`;
+}
+
+function exportarReservasCsv(tabela) {
+    const linhas = Array.from(tabela.querySelector('table').rows, linha =>
+        Array.from(linha.querySelectorAll('th:not(.acoes), td:not(.acoes)'), celula =>
+            formatarCampoCsv(celula.textContent)).join(';'));
+
+    const arquivo = new Blob(['\uFEFF', linhas.join('\r\n'), '\r\n'], { type: 'text/csv;charset=utf-8' });
+    const url = URL.createObjectURL(arquivo);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = 'reservas.csv';
+    document.body.append(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 0);
 }
 
 function criarBotaoPagina(numero, rotulo, desativado = false) {
@@ -426,6 +451,10 @@ async function salvar(painel) {
 
 async function executarAcao(painel, botao) {
     const acao = botao.dataset.acao;
+    if (acao === 'exportar-csv') {
+        exportarReservasCsv(painel.tabela);
+        return;
+    }
     if (acao === 'recarregar') {
         await carregarLista(painel, true);
         return;
@@ -476,6 +505,7 @@ painelAtual.formulario = secao.querySelector('form');
 painelAtual.status = secao.querySelector('[data-status]');
 painelAtual.statusLista = secao.querySelector('[data-lista-status]');
 painelAtual.tabela = secao.querySelector('.tabela');
+painelAtual.exportarCsv = secao.querySelector('[data-acao="exportar-csv"]');
 painelAtual.busca = secao.querySelector('[name="busca"]').defaultValue;
 if (painelAtual === paineis.hospedes) {
     painelAtual.mensagemVazia = secao.querySelector('[data-grid]').dataset.mensagemVazia;
